@@ -5,14 +5,16 @@ import 'package:lineable/features/dev/catalog_screen.dart';
 import 'package:lineable/features/folder/folder_screen.dart';
 import 'package:lineable/features/home/home_screen.dart';
 import 'package:lineable/features/note/note_screen.dart';
+import 'package:lineable/features/search/search_screen.dart';
 import 'package:lineable/features/settings/settings_screen.dart';
 import 'package:lineable/features/space/space_screen.dart';
 
-/// Route paths. Ids are vault ids (file slugs / folder paths).
+/// Route paths. Notes use their global id; Spaces and folders their path.
 abstract final class Routes {
   static const home = '/';
   static const settings = '/settings';
   static const catalog = '/dev/catalog';
+  static const search = '/search';
   static String space(String id) => '/space/${Uri.encodeComponent(id)}';
   static String note(String id) => '/note/${Uri.encodeComponent(id)}';
   static String folder(String id) => '/folder/${Uri.encodeComponent(id)}';
@@ -30,6 +32,10 @@ GoRouter buildRouter() {
               path: 'dev/catalog',
               builder: (context, state) => const CatalogScreen(),
             ),
+          GoRoute(
+            path: 'search',
+            builder: (context, state) => const SearchScreen(),
+          ),
           GoRoute(
             path: 'settings',
             builder: (context, state) => const SettingsScreen(),
