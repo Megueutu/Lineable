@@ -410,6 +410,16 @@ class IndexQueries implements VaultLookup {
     return theme;
   }
 
+  /// [effectiveTheme] re-evaluated whenever any folder changes.
+  Stream<SpaceTheme> watchEffectiveTheme(String path) => db
+      .customSelect(
+        "SELECT MAX(mtime) AS m, COUNT(*) AS c FROM entries WHERE kind = 'folder'",
+        readsFrom: {db.entries},
+      )
+      .watch()
+      .asyncMap((_) => effectiveTheme(path))
+      .distinct();
+
   Stream<List<FolderChild>> watchChildren(String folderPath) => db
       .customSelect(
         '''

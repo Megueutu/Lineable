@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lineable/data/index/index_queries.dart';
 import 'package:lineable/data/vault_service.dart';
+import 'package:lineable/domain/models.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -76,3 +77,35 @@ connectionsProvider =
     StreamProvider.family<List<({NoteSummary note, String relation})>, String>(
       (ref, path) => _fromQueries(ref, (q) => q.watchConnections(path)),
     );
+
+/// Theme of a folder merged with its ancestors.
+final StreamProviderFamily<SpaceTheme, String> effectiveThemeProvider =
+    StreamProvider.family<SpaceTheme, String>(
+      (ref, path) => _fromQueries(ref, (q) => q.watchEffectiveTheme(path)),
+    );
+
+final StreamProviderFamily<FolderMeta?, String> folderProvider =
+    StreamProvider.family<FolderMeta?, String>(
+      (ref, path) => _fromQueries(ref, (q) => q.watchFolder(path)),
+    );
+
+final StreamProviderFamily<List<FolderChild>, String> childrenProvider =
+    StreamProvider.family<List<FolderChild>, String>(
+      (ref, path) => _fromQueries(ref, (q) => q.watchChildren(path)),
+    );
+
+/// Titles of a folder and its ancestors, root first: `[(path, title)]`.
+final FutureProviderFamily<List<(String, String)>, String> breadcrumbProvider =
+    FutureProvider.family<List<(String, String)>, String>((ref, path) async {
+      final service = await ref.watch(vaultServiceProvider.future);
+      final out = <(String, String)>[];
+      var prefix = '';
+      for (final part in path.split('/').where((p) => p.isNotEmpty)) {
+        prefix = prefix.isEmpty ? part : '$prefix/$part';
+        out.add((
+          prefix,
+          (await service.queries.folder(prefix))?.title ?? part,
+        ));
+      }
+      return out;
+    });
