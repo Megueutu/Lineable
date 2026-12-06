@@ -1,0 +1,110 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lineable/app/providers.dart';
+import 'package:lineable/app/router.dart';
+import 'package:lineable/data/vault_service.dart';
+import 'package:lineable/design/theme.dart';
+import 'package:lineable/design/tokens.dart';
+import 'package:lineable/domain/models.dart';
+import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/test_vault.dart';
+
+void main() {
+  late VaultService service;
+
+  setUp(() async {
+    service = await openMemoryVault();
+    final repo = service.repository;
+    final viagem = await repo.createSpace('Viagem');
+    await repo.updateFolder(
+      viagem,
+      set: {
+        'theme': {
+          'accent': '#E5484D',
+          'font': {'heading': 'Newsreader'},
+        },
+      },
+    );
+    final china = await repo.createFolder(
+      parent: viagem,
+      type: FolderType.subspace,
+      title: 'China',
+    );
+    await repo.updateFolder(
+      china,
+      set: {
+        'theme': {'accent': '#0090FF'},
+      },
+    );
+    await repo.createFolder(
+      parent: viagem,
+      type: FolderType.static,
+      title: 'Referências',
+    );
+    await repo.createNote(folder: viagem, title: 'Roteiro');
+    await repo.createLine(folder: viagem, title: 'Dia a dia', color: '#46A758');
+    await repo.createSpace('Trabalho');
+  });
+  tearDown(() => service.close());
+
+  Future<LineableTokens> tokensIn(WidgetTester tester, String path) async {
+    late LineableTokens tokens;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [vaultServiceProvider.overrideWith((ref) => service)],
+        child: MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: SpaceThemeScope(
+            path: path,
+            child: Builder(
+              builder: (context) {
+                tokens = context.tokens;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFor(tester, 6);
+    return tokens;
+  }
+
+  testWidgets('space theme applies and is inherited by sub-spaces only', (
+    tester,
+  ) async {
+    final viagem = await tokensIn(tester, 'viagem');
+    expect(viagem.accent, const Color(0xFFE5484D));
+    expect(viagem.headingFont, 'Newsreader');
+
+    final china = await tokensIn(tester, 'viagem/china');
+    expect(china.accent, const Color(0xFF0090FF));
+    expect(china.headingFont, 'Newsreader', reason: 'inherited');
+
+    final trabalho = await tokensIn(tester, 'trabalho');
+    expect(trabalho.accent, LineableTokens.defaultAccent);
+    expect(trabalho.headingFont, 'InterTight');
+    await unmount(tester);
+  });
+
+  testWidgets('space list view shows children and line chips', (tester) async {
+    await pumpApp(tester, service);
+    await tester.tap(find.text('Viagem').first);
+    await pumpFor(tester);
+    expect(find.text('China'), findsOneWidget);
+    expect(find.text('Referências'), findsOneWidget);
+    expect(find.text('Roteiro'), findsOneWidget);
+    expect(find.text('Dia a dia'), findsOneWidget);
+
+    await tester.tap(find.text('Referências'));
+    await pumpFor(tester);
+    expect(find.text('Pasta vazia'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  test('routes encode folder paths', () {
+    expect(Routes.space('viagem/china'), '/space/viagem%2Fchina');
+  });
+}
