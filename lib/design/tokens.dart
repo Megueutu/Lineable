@@ -1,5 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:lineable/design/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Design tokens mirrored 1:1 from `DESIGN.md`.
@@ -31,6 +32,8 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
     required this.brushedTexture,
     required this.brushedOpacity,
     this.reduceTransparency = false,
+    this.headingFont = Fonts.display,
+    this.bodyFont = Fonts.ui,
   });
 
   // Neutrals
@@ -62,6 +65,12 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
   /// Whether the brushed background texture is drawn.
   final bool brushedTexture;
   final double brushedOpacity;
+
+  /// Font family for titles and headings (per Space, `theme.font.heading`).
+  final String headingFont;
+
+  /// Font family for note bodies (per Space, `theme.font.body`).
+  final String bodyFont;
 
   /// Glass surfaces render as solid `surface2` (`DESIGN.md` §5).
   final bool reduceTransparency;
@@ -204,11 +213,14 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
   @override
   LineableTokens copyWith({
     Color? accent,
+    Color? bgTop,
     bool? brushedTexture,
     bool? reduceTransparency,
+    String? headingFont,
+    String? bodyFont,
   }) {
     return LineableTokens(
-      bgTop: bgTop,
+      bgTop: bgTop ?? this.bgTop,
       bgBottom: bgBottom,
       surface1: surface1,
       surface2: surface2,
@@ -231,6 +243,8 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
       brushedTexture: brushedTexture ?? this.brushedTexture,
       brushedOpacity: brushedOpacity,
       reduceTransparency: reduceTransparency ?? this.reduceTransparency,
+      headingFont: headingFont ?? this.headingFont,
+      bodyFont: bodyFont ?? this.bodyFont,
     );
   }
 
@@ -265,6 +279,8 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
       reduceTransparency: t < 0.5
           ? reduceTransparency
           : other.reduceTransparency,
+      headingFont: t < 0.5 ? headingFont : other.headingFont,
+      bodyFont: t < 0.5 ? bodyFont : other.bodyFont,
     );
   }
 }

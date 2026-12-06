@@ -5,6 +5,25 @@ abstract final class Fonts {
   static const display = 'InterTight';
   static const ui = 'Inter';
   static const mono = 'JetBrainsMono';
+  static const serif = 'Newsreader';
+
+  /// Fonts a Space can pick (`theme.font.heading/body`), by display name.
+  /// The YAML stores the family name; unknown names fall back to defaults.
+  static const Map<String, String> choices = {
+    'Inter Tight': display,
+    'Inter': ui,
+    'Newsreader': serif,
+    'JetBrains Mono': mono,
+  };
+
+  /// Bundled family for a stored font name, or null.
+  static String? resolve(String? name) {
+    if (name == null) return null;
+    for (final entry in choices.entries) {
+      if (entry.key == name || entry.value == name) return entry.value;
+    }
+    return null;
+  }
 }
 
 TextStyle _style({
