@@ -22,7 +22,18 @@ class VaultService {
     required QueryExecutor executor,
   }) async {
     await root.create(recursive: true);
-    final service = VaultService._(FileVaultStorage(root), IndexDb(executor));
+    return await withStorage(
+      storage: FileVaultStorage(root),
+      executor: executor,
+    );
+  }
+
+  /// Opens a vault over any [VaultStorage] (in-memory in widget tests).
+  static Future<VaultService> withStorage({
+    required VaultStorage storage,
+    required QueryExecutor executor,
+  }) async {
+    final service = VaultService._(storage, IndexDb(executor));
     await service.indexer.sync();
     return service;
   }
