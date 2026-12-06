@@ -16,6 +16,7 @@ import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/note_picker.dart';
+import 'package:lineable/features/common/space_theme_scope.dart';
 import 'package:lineable/features/create/create_action.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,9 +28,17 @@ Future<void> showCreateSheet(
   CreateKind initialKind = CreateKind.note,
   String? folder,
 }) async {
+  // Sheets live on the root navigator, outside the screen's SpaceScope:
+  // carry it over so the Line palette follows the Space.
+  final scope = SpaceScope.maybeOf(context);
   final route = await showGlassSheet<String>(
     context,
-    builder: (_) => CreateSheet(initialKind: initialKind, folder: folder),
+    builder: (_) {
+      final sheet = CreateSheet(initialKind: initialKind, folder: folder);
+      return scope == null
+          ? sheet
+          : SpaceScope(path: scope.path, theme: scope.theme, child: sheet);
+    },
   );
   if (route != null && context.mounted) await context.push(route);
 }
@@ -67,6 +76,12 @@ class _CreateSheetState extends ConsumerState<CreateSheet> {
     final service = await ref.read(vaultServiceProvider.future);
     final folders = await service.queries.allFolders();
     if (mounted) setState(() => _folders = folders);
+  }
+
+  /// Line colors: the Space palette (if defined) or the default one.
+  List<String> get _palette {
+    final custom = SpaceScope.maybeOf(context)?.theme.linePalette ?? const [];
+    return custom.isEmpty ? linePalette : custom;
   }
 
   @override
@@ -218,7 +233,7 @@ class _CreateSheetState extends ConsumerState<CreateSheet> {
             spacing: Space.sm,
             runSpacing: Space.sm,
             children: [
-              for (final hex in linePalette)
+              for (final hex in _palette)
                 Semantics(
                   button: true,
                   selected: hex == _color,

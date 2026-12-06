@@ -19,6 +19,7 @@ import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/document_header.dart';
 import 'package:lineable/features/common/note_picker.dart';
+import 'package:lineable/features/common/space_theme_scope.dart';
 import 'package:lineable/features/note/format_bar.dart';
 import 'package:lineable/features/note/markdown_controller.dart';
 import 'package:lineable/features/note/note_session.dart';
@@ -295,7 +296,6 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     final session = _session;
     if (session == null) {
       return LineableScaffold(
@@ -311,6 +311,14 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
               ),
       );
     }
+    return SpaceThemeScope(
+      path: session.meta.folder,
+      child: Builder(builder: (context) => _loaded(context, session)),
+    );
+  }
+
+  Widget _loaded(BuildContext context, NoteSession session) {
+    final t = context.tokens;
     session.body.setPalette(
       MarkdownPalette(
         text: t.textPrimary,
@@ -450,13 +458,13 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
             onSubmitted: (_) => _titleFocus.unfocus(),
           ),
           const SizedBox(height: Space.md),
-          _properties(meta),
+          _properties(context, meta),
         ],
       ),
     );
   }
 
-  Widget _properties(NoteMeta meta) {
+  Widget _properties(BuildContext context, NoteMeta meta) {
     final t = context.tokens;
     final chips = <Widget>[
       if (meta.date != null)
