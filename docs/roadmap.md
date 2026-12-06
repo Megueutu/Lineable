@@ -47,11 +47,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: editar uma nota de 50 KB sem travar e o `.md` resultante abrir corretamente no Obsidian.
 - _Feito_: estilização por linha com cache (50 KB: ~7 ms frio, ~5 ms após edição); salvamento serializado com debounce de 500 ms; frontmatter editado preservando formato. Navegação anterior/próxima da Line fica na Fase 9.
 
-## Fase 6 — Pastas, Sub-espaços e tema por Espaço ☐
+## Fase 6 — Pastas, Sub-espaços e tema por Espaço ☑
 - Tela de Pasta Estática; navegação para Sub-espaço com breadcrumb.
 - `_meta.md`: accent, fontes, fundo, paleta de Lines, herança pelos sub-espaços.
 - Visualização em lista do Espaço.
 - **Pronto quando**: trocar o accent/fonte de um Espaço reflete nele e nos sub-espaços, sem afetar os outros.
+- _Feito_: `SpaceThemeScope` aplica accent, fontes (Inter, Inter Tight, Newsreader, JetBrains Mono) e tom de fundo; notas herdam o tema da pasta. Fontes do Google sob demanda ficam para depois do MVP.
 
 ## Fase 7 — Motor do grafo ☐
 - Câmera (pan/zoom/toque), camadas de `CustomPainter`, quadtree, LOD, cache de rótulos.
