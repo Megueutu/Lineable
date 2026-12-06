@@ -33,11 +33,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: catálogo navegável no Widgetbook e goldens aprovados.
 - _Feito_: catálogo como rota de debug (`/dev/catalog`) em vez de Widgetbook (menos um app para manter); testes de widget dos componentes. Goldens ficam para a Fase 10 (renderização de fonte difere entre Windows e o Linux do CI).
 
-## Fase 4 — Inicial, Criar e Ajustes ☐
+## Fase 4 — Inicial, Criar e Ajustes ☑
 - Inicial (Carrossel): Espaços com prévia (placeholder até a Fase 8), notas com filtros Recentes/Soltas/Fixadas, busca global.
 - Sheet Criar (Nota/Espaço/Line, Salvar em, Conectar a).
 - Ajustes (tema, transparência, textura, layout padrão, reconstruir índice).
 - **Pronto quando**: criar Espaço e nota pelo app gera os `.md` certos e aparece na inicial.
+- _Feito_: vault em `<documentos>/Lineable`, índice no diretório de suporte, ajustes em `settings.json`; busca em tela própria (`/search`).
 
 ## Fase 5 — Nota ☐
 - Layout Documento: banner, ícone/avatar, título, chips de propriedades, conexões.
