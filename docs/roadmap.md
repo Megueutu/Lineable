@@ -27,10 +27,11 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - `tool/gen_vault.dart` (vaults sintéticos).
 - **Pronto quando**: indexar 10k notas sintéticas e responder busca < 50 ms em teste.
 
-## Fase 3 — Sistema de componentes ☐
+## Fase 3 — Sistema de componentes ☑
 - `AppBackground`, `GlassBar`, `GlassSheet`, `MetalCard`, `MetalButton` (primary/secondary/ghost/icon), `Dock`, `SpaceCard`, `NoteRow`, `LineChip`, `PropertyChip`, `Breadcrumb`, `SearchField`, `NodeShape`.
 - Widgetbook com todos; golden tests escuro/claro; "Reduzir transparência".
 - **Pronto quando**: catálogo navegável no Widgetbook e goldens aprovados.
+- _Feito_: catálogo como rota de debug (`/dev/catalog`) em vez de Widgetbook (menos um app para manter); testes de widget dos componentes. Goldens ficam para a Fase 10 (renderização de fonte difere entre Windows e o Linux do CI).
 
 ## Fase 4 — Inicial, Criar e Ajustes ☐
 - Inicial (Carrossel): Espaços com prévia (placeholder até a Fase 8), notas com filtros Recentes/Soltas/Fixadas, busca global.
