@@ -23,7 +23,8 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart run build_runner build
+      - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart')
       - run: flutter analyze
       - run: flutter test
 
@@ -46,6 +47,7 @@ jobs:
           cache: true
 
       - run: flutter pub get
+      - run: dart run build_runner build
       - run: flutter build apk --debug
 
       - uses: actions/upload-artifact@v4
