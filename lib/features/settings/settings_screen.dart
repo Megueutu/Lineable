@@ -1,76 +1,206 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lineable/app/providers.dart';
 import 'package:lineable/app/settings_controller.dart';
-import 'package:lineable/design/components/app_background.dart';
+import 'package:lineable/data/vault/file_vault_storage.dart';
+import 'package:lineable/design/components/buttons.dart';
+import 'package:lineable/design/components/layout.dart';
 import 'package:lineable/design/components/metal_text.dart';
+import 'package:lineable/design/components/rows.dart';
+import 'package:lineable/design/components/surfaces.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
+import 'package:lineable/domain/models.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsScreen extends ConsumerWidget {
+/// Ajustes (`spec.md` §5.6): Aparência, Vault, Sobre.
+class SettingsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _rebuilding = false;
+
+  Future<void> _rebuild() async {
+    setState(() => _rebuilding = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final service = await ref.read(vaultServiceProvider.future);
+      final stats = await service.indexer.rebuild();
+      messenger.showSnackBar(
+        SnackBar(content: Text('Índice reconstruído: ${stats.scanned} itens.')),
+      );
+    } finally {
+      if (mounted) setState(() => _rebuilding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.tokens;
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: AppBackground(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.screen,
-              vertical: Space.lg,
-            ),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  tooltip: 'Voltar',
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 20,
-                    color: t.textSecondary,
-                  ),
-                ),
-              ),
-              MetalText('Ajustes', style: TypeScale.display),
-              const SizedBox(height: Space.xxl),
-              Text(
-                'APARÊNCIA',
-                style: TypeScale.overline.copyWith(color: t.textSecondary),
-              ),
-              const SizedBox(height: Space.sm),
-              SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: Text('Sistema'),
-                  ),
-                ],
-                selected: {settings.themeMode},
-                onSelectionChanged: (s) => controller.setThemeMode(s.first),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Reduzir transparência', style: TypeScale.body),
-                value: settings.reduceTransparency,
-                onChanged: controller.setReduceTransparency,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Textura escovada', style: TypeScale.body),
-                value: settings.brushedTexture,
-                onChanged: controller.setBrushedTexture,
-              ),
-            ],
-          ),
+    final storage = ref.watch(vaultServiceProvider).value?.storage;
+    final vaultPath = storage is FileVaultStorage ? storage.root.path : '—';
+    return LineableScaffold(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          Space.sm,
+          Space.sm,
+          Space.screen,
+          Space.x4,
         ),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MetalIconButton(
+              icon: LucideIcons.chevronLeft,
+              tooltip: 'Voltar',
+              onPressed: () => context.pop(),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: Space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: Space.sm),
+                MetalText('Ajustes', style: TypeScale.display),
+                const SizedBox(height: Space.xxl),
+                const SectionHeader('Aparência'),
+                const SizedBox(height: Space.sm),
+                _Group(
+                  children: [
+                    SettingRow(
+                      label: 'Tema',
+                      trailing: MetalSegmented<ThemeMode>(
+                        values: const [
+                          ThemeMode.system,
+                          ThemeMode.dark,
+                          ThemeMode.light,
+                        ],
+                        selected: settings.themeMode,
+                        labelOf: (m) => switch (m) {
+                          ThemeMode.system => 'Sistema',
+                          ThemeMode.dark => 'Escuro',
+                          ThemeMode.light => 'Claro',
+                        },
+                        onChanged: controller.setThemeMode,
+                      ),
+                    ),
+                    SettingRow(
+                      label: 'Reduzir transparência',
+                      onTap: () => controller.setReduceTransparency(
+                        !settings.reduceTransparency,
+                      ),
+                      trailing: MetalSwitch(
+                        value: settings.reduceTransparency,
+                        label: 'Reduzir transparência',
+                        onChanged: controller.setReduceTransparency,
+                      ),
+                    ),
+                    SettingRow(
+                      label: 'Textura escovada',
+                      onTap: () => controller.setBrushedTexture(
+                        !settings.brushedTexture,
+                      ),
+                      trailing: MetalSwitch(
+                        value: settings.brushedTexture,
+                        label: 'Textura escovada',
+                        onChanged: controller.setBrushedTexture,
+                      ),
+                    ),
+                    SettingRow(
+                      label: 'Layout padrão',
+                      divider: false,
+                      trailing: MetalSegmented<GraphLayout>(
+                        values: GraphLayout.values,
+                        selected: settings.defaultLayout,
+                        labelOf: (l) => switch (l) {
+                          GraphLayout.force => 'Força',
+                          GraphLayout.tree => 'Árvore',
+                          GraphLayout.radial => 'Radial',
+                        },
+                        onChanged: controller.setDefaultLayout,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.xxl),
+                const SectionHeader('Vault'),
+                const SizedBox(height: Space.sm),
+                _Group(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Local',
+                            style: TypeScale.body.copyWith(
+                              color: t.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            vaultPath,
+                            style: TypeScale.mono.copyWith(
+                              color: t.textTertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.md),
+                      child: MetalButton.secondary(
+                        label: _rebuilding
+                            ? 'Reconstruindo…'
+                            : 'Reconstruir índice',
+                        icon: LucideIcons.refreshCw,
+                        expand: true,
+                        onPressed: _rebuilding ? null : _rebuild,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.xxl),
+                const SectionHeader('Sobre'),
+                const SizedBox(height: Space.sm),
+                const _Group(
+                  children: [
+                    SettingRow(
+                      label: 'Lineable 0.1.0',
+                      divider: false,
+                      trailing: Icon(LucideIcons.waypoints, size: 16),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _Group extends StatelessWidget {
+  const new({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => MetalCard(
+    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }
