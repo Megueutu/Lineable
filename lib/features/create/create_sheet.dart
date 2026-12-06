@@ -15,6 +15,7 @@ import 'package:lineable/design/components/surfaces.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
+import 'package:lineable/features/common/note_picker.dart';
 import 'package:lineable/features/create/create_action.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,7 +157,7 @@ class _CreateSheetState extends ConsumerState<CreateSheet> {
   Future<void> _pickConnection() async {
     final picked = await showGlassSheet<NoteSummary>(
       context,
-      builder: (context) => const _NotePicker(),
+      builder: (context) => const NotePickerSheet(),
     );
     if (picked != null) setState(() => _connect = picked);
   }
@@ -389,76 +390,6 @@ class _FolderPicker extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NotePicker extends ConsumerStatefulWidget {
-  const new();
-
-  @override
-  ConsumerState<_NotePicker> createState() => _NotePickerState();
-}
-
-class _NotePickerState extends ConsumerState<_NotePicker> {
-  final _query = TextEditingController();
-  List<NoteSummary> _results = const [];
-  int _request = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_search(''));
-  }
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  Future<void> _search(String text) async {
-    final request = ++_request;
-    final service = await ref.read(vaultServiceProvider.future);
-    final results = await service.queries.suggestTitles(text, limit: 20);
-    if (mounted && request == _request) setState(() => _results = results);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SearchField(
-            controller: _query,
-            hint: 'Buscar nota',
-            autofocus: true,
-            onChanged: _search,
-          ),
-          const SizedBox(height: Space.sm),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: _results.length,
-              itemBuilder: (context, i) => NoteRow(
-                title: _results[i].title,
-                subtitle: _results[i].folder.isEmpty
-                    ? 'Solta'
-                    : _results[i].folder,
-                shape: _results[i].shape ?? NodeShape.circle,
-                color: _results[i].color,
-                divider: i < _results.length - 1,
-                onTap: () => Navigator.of(context).pop(_results[i]),
-              ),
             ),
           ),
         ],
