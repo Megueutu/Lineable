@@ -17,8 +17,8 @@ import 'package:lineable/design/node_shapes.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
+import 'package:lineable/features/common/document_header.dart';
 import 'package:lineable/features/common/note_picker.dart';
-import 'package:lineable/features/common/vault_image.dart';
 import 'package:lineable/features/note/format_bar.dart';
 import 'package:lineable/features/note/markdown_controller.dart';
 import 'package:lineable/features/note/note_session.dart';
@@ -348,6 +348,7 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
                           style: TypeScale.bodyL.copyWith(
                             color: t.textPrimary,
                             height: 1.6,
+                            fontFamily: t.bodyFont,
                           ),
                           decoration: InputDecoration.collapsed(
                             hintText: 'Escreva… use [[ para ligar notas',
@@ -416,81 +417,42 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
 
   Widget _header(BuildContext context, NoteMeta meta) {
     final t = context.tokens;
-    final banner = meta.banner;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (banner != null)
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-              stops: [0, 0.6, 1],
-            ).createShader(rect),
-            child: VaultImage(banner, height: 220),
-          )
-        else
-          const SizedBox(height: 84),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            Space.screen,
-            banner != null ? 0 : Space.lg,
-            Space.screen,
-            Space.lg,
+    final titleStyle = TypeScale.titleL.copyWith(
+      fontSize: 30,
+      height: 1.2,
+      fontFamily: t.headingFont,
+    );
+    return DocumentHeader(
+      banner: meta.banner,
+      onIconTap: _editIcon,
+      icon: meta.icon != null
+          ? Text(meta.icon!, style: const TextStyle(fontSize: 26))
+          : NodeShapeIcon(
+              shape: meta.shape ?? NodeShape.circle,
+              color: parseHexColor(meta.color) ?? const Color(0xFF1A1B1E),
+              size: 20,
+              filled: meta.color != null,
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _title,
+            focusNode: _titleFocus,
+            maxLines: null,
+            textInputAction: TextInputAction.done,
+            cursorColor: t.textPrimary,
+            style: titleStyle.copyWith(color: t.textPrimary),
+            decoration: InputDecoration.collapsed(
+              hintText: 'Sem título',
+              hintStyle: titleStyle.copyWith(color: t.textTertiary),
+            ),
+            onSubmitted: (_) => _titleFocus.unfocus(),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                button: true,
-                label: 'Ícone da nota',
-                child: Pressable(
-                  onTap: _editIcon,
-                  child: MetalBadge(
-                    size: 52,
-                    radius: Radii.md,
-                    child: meta.icon != null
-                        ? Text(meta.icon!, style: const TextStyle(fontSize: 26))
-                        : NodeShapeIcon(
-                            shape: meta.shape ?? NodeShape.circle,
-                            color:
-                                parseHexColor(meta.color) ??
-                                const Color(0xFF1A1B1E),
-                            size: 20,
-                            filled: meta.color != null,
-                          ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: Space.lg),
-              TextField(
-                controller: _title,
-                focusNode: _titleFocus,
-                maxLines: null,
-                textInputAction: TextInputAction.done,
-                cursorColor: t.textPrimary,
-                style: TypeScale.titleL.copyWith(
-                  fontSize: 30,
-                  height: 1.2,
-                  color: t.textPrimary,
-                ),
-                decoration: InputDecoration.collapsed(
-                  hintText: 'Sem título',
-                  hintStyle: TypeScale.titleL.copyWith(
-                    fontSize: 30,
-                    color: t.textTertiary,
-                  ),
-                ),
-                onSubmitted: (_) => _titleFocus.unfocus(),
-              ),
-              const SizedBox(height: Space.md),
-              _properties(meta),
-            ],
-          ),
-        ),
-      ],
+          const SizedBox(height: Space.md),
+          _properties(meta),
+        ],
+      ),
     );
   }
 
