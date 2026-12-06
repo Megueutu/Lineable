@@ -1,4 +1,4 @@
-package com.example.tasks
+package com.megueutu.lineable
 
 import io.flutter.embedding.android.FlutterActivity
 

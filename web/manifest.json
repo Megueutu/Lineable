@@ -1,6 +1,6 @@
 {
-    "name": "tasks",
-    "short_name": "tasks",
+    "name": "Lineable",
+    "short_name": "Lineable",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
