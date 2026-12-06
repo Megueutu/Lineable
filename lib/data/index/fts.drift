@@ -1,0 +1,7 @@
+-- Full-text search over note titles and bodies (tech.md §5).
+CREATE VIRTUAL TABLE notes_fts USING fts5(
+  path UNINDEXED,
+  title,
+  body,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
