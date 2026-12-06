@@ -4,7 +4,8 @@
 
 Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 
-## Fase 0 — Fundação ☐
+## Fase 0 — Fundação ◐
+> Feito: SDK 3.50.2 + Android SDK, dependências, lints, tokens, fontes, shell com rotas, CI verde, APK debug compilando. Falta: ver o app rodando num aparelho/emulador.
 - Instalar Flutter SDK + Android SDK; `flutter doctor` verde.
 - Dependências do `tech.md` no `pubspec.yaml`; `very_good_analysis`; estrutura de pastas (`app/ design/ data/ domain/ features/`).
 - Fontes empacotadas; `tokens.dart` 1:1 com o `DESIGN.md`; tema escuro e claro.
@@ -12,7 +13,7 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - CI no GitHub Actions (analyze, test, build APK).
 - **Pronto quando**: app abre no Android com o fundo escovado e navega entre telas vazias; CI verde.
 
-## Fase 1 — Domínio e vault ☐
+## Fase 1 — Domínio e vault ☑
 - Modelos (`Note`, `Folder`, `Line`, `Edge`, `Theme`) com `freezed`.
 - Parser/serializador de frontmatter (chaves reservadas + propriedades livres), preservando o que não entende.
 - Geração de id/slug e resolução de colisões; renomear id reescrevendo referências.
