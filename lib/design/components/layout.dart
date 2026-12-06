@@ -8,7 +8,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Screen scaffold: background + safe area + optional floating overlay.
 class LineableScaffold extends StatelessWidget {
-  const new({required this.body, super.key, this.floating, this.background});
+  const new({
+    required this.body,
+    super.key,
+    this.floating,
+    this.background,
+    this.resizeToAvoidBottomInset = false,
+  });
 
   final Widget body;
 
@@ -18,11 +24,14 @@ class LineableScaffold extends StatelessWidget {
   /// Replaces the default background (graph canvas, banners).
   final Widget? background;
 
+  /// Shrinks the body above the keyboard (editors).
+  final bool resizeToAvoidBottomInset;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: AppBackground(
         child: Stack(
           children: [
