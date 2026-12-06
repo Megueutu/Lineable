@@ -1,23 +1,27 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lineable/data/vault_service.dart';
 
-import 'package:lineable/app/app.dart';
+import 'helpers/test_vault.dart';
 
 void main() {
-  testWidgets('app boots on the home screen', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: LineableApp()));
-    await tester.pumpAndSettle();
+  late VaultService service;
 
+  setUp(() async => service = await openTestVault());
+  tearDown(() => service.close());
+
+  testWidgets('home shows empty states on a new vault', (tester) async {
+    await pumpApp(tester, service);
     expect(find.text('Espaços'), findsOneWidget);
-    expect(find.text('Ajustes'), findsOneWidget);
+    expect(find.text('Seu primeiro espaço'), findsOneWidget);
+    expect(find.text('Nenhuma nota ainda'), findsOneWidget);
+    await unmount(tester);
   });
 
-  testWidgets('navigates to settings and back', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: LineableApp()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Ajustes'));
+  testWidgets('navigates to settings', (tester) async {
+    await pumpApp(tester, service);
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
     expect(find.text('Reduzir transparência'), findsOneWidget);
+    await unmount(tester);
   });
 }
