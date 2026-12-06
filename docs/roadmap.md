@@ -40,11 +40,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: criar Espaço e nota pelo app gera os `.md` certos e aparece na inicial.
 - _Feito_: vault em `<documentos>/Lineable`, índice no diretório de suporte, ajustes em `settings.json`; busca em tela própria (`/search`).
 
-## Fase 5 — Nota ☐
+## Fase 5 — Nota ☑
 - Layout Documento: banner, ícone/avatar, título, chips de propriedades, conexões.
 - Editor com live preview, barra de formatação, autocomplete `[[`, salvamento com debounce.
 - Importar imagens para `_assets/` (banner/avatar) com thumbnail.
 - **Pronto quando**: editar uma nota de 50 KB sem travar e o `.md` resultante abrir corretamente no Obsidian.
+- _Feito_: estilização por linha com cache (50 KB: ~7 ms frio, ~5 ms após edição); salvamento serializado com debounce de 500 ms; frontmatter editado preservando formato. Navegação anterior/próxima da Line fica na Fase 9.
 
 ## Fase 6 — Pastas, Sub-espaços e tema por Espaço ☐
 - Tela de Pasta Estática; navegação para Sub-espaço com breadcrumb.
