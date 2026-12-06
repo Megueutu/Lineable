@@ -68,3 +68,11 @@ final FutureProviderFamily<List<NoteSummary>, String> searchProvider =
       final service = await ref.watch(vaultServiceProvider.future);
       return await service.queries.search(query);
     });
+
+/// Notes linked from and to the note at a path (`relation` is the edge label
+/// or `menciona` / `backlink`).
+final StreamProviderFamily<List<({NoteSummary note, String relation})>, String>
+connectionsProvider =
+    StreamProvider.family<List<({NoteSummary note, String relation})>, String>(
+      (ref, path) => _fromQueries(ref, (q) => q.watchConnections(path)),
+    );
