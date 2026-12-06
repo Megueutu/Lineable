@@ -50,7 +50,7 @@ UI (features/*)  ──watch──▶  providers (Riverpod)  ──▶  reposit�
 - Batching: arestas neutras num único `Path` por frame; nodes simples via `Canvas.drawRawPoints` em zoom baixo; `Paint` objects reutilizados.
 
 ### 3.2 Escala
-- **Quadtree** reconstruída a cada tick da simulação (barato) para: culling por viewport e hit-test de toque/long-press em O(log n).
+- **Índice espacial** (grade uniforme, reconstruída por frame em O(n)) para culling por viewport e hit-test de toque/long-press; a quadtree fica só dentro do Barnes–Hut. Para pontos de raio limitado a grade dá o mesmo ganho com código mais simples.
 - **Níveis de detalhe (LOD)** por zoom:
   | Zoom | Nodes | Arestas | Rótulos |
   |---|---|---|---|

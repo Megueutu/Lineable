@@ -54,11 +54,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: trocar o accent/fonte de um Espaço reflete nele e nos sub-espaços, sem afetar os outros.
 - _Feito_: `SpaceThemeScope` aplica accent, fontes (Inter, Inter Tight, Newsreader, JetBrains Mono) e tom de fundo; notas herdam o tema da pasta. Fontes do Google sob demanda ficam para depois do MVP.
 
-## Fase 7 — Motor do grafo ☐
+## Fase 7 — Motor do grafo ◐
 - Câmera (pan/zoom/toque), camadas de `CustomPainter`, quadtree, LOD, cache de rótulos.
 - Isolate de simulação Barnes–Hut com `TransferableTypedData`; pin/unpin; warm start.
 - Benchmarks de `tech.md` §3.4 com o vault sintético.
 - **Pronto quando**: 2k nodes a 60 fps e 10k a ≥45 fps em perfil, num Android intermediário.
+- _Feito_: simulação Barnes–Hut (500 nodes assentam em ~0,27 s; tick de 2k ~4,4 ms no desktop), isolate com `TransferableTypedData`, layouts árvore/radial, câmera própria, índice espacial em grade, 3 camadas com LOD e cache de rótulos. Gravação de frame: 2k nodes ~2,4 ms (zoom 1) / ~4,3 ms (zoom 0,5); 10k ~0,5 ms (pontos). _Pendente_: medir fps em `--profile` num Android real.
 
 ## Fase 8 — Tela do Espaço ☐
 - Grafo integrado ao índice; formatos em 3 níveis; node solto/referência.
