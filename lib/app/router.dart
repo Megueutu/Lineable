@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lineable/features/dev/catalog_screen.dart';
 
 import 'package:lineable/features/folder/folder_screen.dart';
 import 'package:lineable/features/home/home_screen.dart';
@@ -10,6 +12,7 @@ import 'package:lineable/features/space/space_screen.dart';
 abstract final class Routes {
   static const home = '/';
   static const settings = '/settings';
+  static const catalog = '/dev/catalog';
   static String space(String id) => '/space/${Uri.encodeComponent(id)}';
   static String note(String id) => '/note/${Uri.encodeComponent(id)}';
   static String folder(String id) => '/folder/${Uri.encodeComponent(id)}';
@@ -22,6 +25,11 @@ GoRouter buildRouter() {
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
         routes: [
+          if (kDebugMode)
+            GoRoute(
+              path: 'dev/catalog',
+              builder: (context, state) => const CatalogScreen(),
+            ),
           GoRoute(
             path: 'settings',
             builder: (context, state) => const SettingsScreen(),
