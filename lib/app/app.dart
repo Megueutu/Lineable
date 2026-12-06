@@ -28,7 +28,11 @@ class _LineableAppState extends ConsumerState<LineableApp> {
     return theme.copyWith(
       extensions: [
         tokens.copyWith(
-          brushedTexture: tokens.brushedTexture && settings.brushedTexture,
+          brushedTexture:
+              tokens.brushedTexture &&
+              settings.brushedTexture &&
+              !settings.reduceTransparency,
+          reduceTransparency: settings.reduceTransparency,
         ),
       ],
     );

@@ -30,6 +30,7 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
     required this.metalDot,
     required this.brushedTexture,
     required this.brushedOpacity,
+    this.reduceTransparency = false,
   });
 
   // Neutrals
@@ -61,6 +62,9 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
   /// Whether the brushed background texture is drawn.
   final bool brushedTexture;
   final double brushedOpacity;
+
+  /// Glass surfaces render as solid `surface2` (`DESIGN.md` §5).
+  final bool reduceTransparency;
 
   static const defaultAccent = Color(0xFFC9CBD0);
 
@@ -198,7 +202,11 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
   );
 
   @override
-  LineableTokens copyWith({Color? accent, bool? brushedTexture}) {
+  LineableTokens copyWith({
+    Color? accent,
+    bool? brushedTexture,
+    bool? reduceTransparency,
+  }) {
     return LineableTokens(
       bgTop: bgTop,
       bgBottom: bgBottom,
@@ -222,6 +230,7 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
       metalDot: metalDot,
       brushedTexture: brushedTexture ?? this.brushedTexture,
       brushedOpacity: brushedOpacity,
+      reduceTransparency: reduceTransparency ?? this.reduceTransparency,
     );
   }
 
@@ -253,6 +262,9 @@ class LineableTokens extends ThemeExtension<LineableTokens> {
       metalDot: g(metalDot, other.metalDot),
       brushedTexture: t < 0.5 ? brushedTexture : other.brushedTexture,
       brushedOpacity: lerpDouble(brushedOpacity, other.brushedOpacity, t)!,
+      reduceTransparency: t < 0.5
+          ? reduceTransparency
+          : other.reduceTransparency,
     );
   }
 }
