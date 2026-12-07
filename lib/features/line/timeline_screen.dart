@@ -41,10 +41,7 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
     );
     if (picked == null) return;
     final service = await ref.read(vaultServiceProvider.future);
-    await service.repository.setLineNodes(widget.linePath, [
-      ...line.def.nodes,
-      picked.id,
-    ]);
+    await service.repository.addToLine(widget.linePath, picked.id);
   }
 
   @override

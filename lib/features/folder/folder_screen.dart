@@ -10,6 +10,7 @@ import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/document_header.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:lineable/features/common/vault_action.dart';
 import 'package:lineable/features/create/create_sheet.dart';
 import 'package:lineable/features/folder/folder_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -44,7 +45,10 @@ class _FolderViewState extends ConsumerState<_FolderView> {
 
   FolderActions get _actions => FolderActions(ref, widget.path);
 
-  Future<void> _more(FolderMeta meta) async {
+  Future<void> _more(FolderMeta meta) =>
+      runVaultAction(context, () => _moreImpl(meta));
+
+  Future<void> _moreImpl(FolderMeta meta) async {
     final action = await showGlassSheet<String>(
       context,
       builder: (context) => Column(

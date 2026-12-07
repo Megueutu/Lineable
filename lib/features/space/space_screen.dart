@@ -15,6 +15,7 @@ import 'package:lineable/domain/codecs.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/note_picker.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:lineable/features/common/vault_action.dart';
 import 'package:lineable/features/create/create_action.dart';
 import 'package:lineable/features/create/create_sheet.dart';
 import 'package:lineable/features/folder/folder_widgets.dart';
@@ -112,12 +113,15 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
       ),
     );
     if (line == null || line.nodes.contains(node.key)) return;
-    await service.repository.setLineNodes(line.path, [...line.nodes, node.key]);
+    await service.repository.addToLine(line.path, node.key);
   }
 
   FolderActions get _actions => FolderActions(ref, widget.path);
 
-  Future<void> _more(FolderMeta meta) async {
+  Future<void> _more(FolderMeta meta) =>
+      runVaultAction(context, () => _moreImpl(meta));
+
+  Future<void> _moreImpl(FolderMeta meta) async {
     final action = await showGlassSheet<String>(
       context,
       builder: (context) => Column(
@@ -221,7 +225,10 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     }
   }
 
-  Future<void> _nodeMenu(GraphNode node) async {
+  Future<void> _nodeMenu(GraphNode node) =>
+      runVaultAction(context, () => _nodeMenuImpl(node));
+
+  Future<void> _nodeMenuImpl(GraphNode node) async {
     final isNote = node.kind == NodeKind.note;
     final action = await showGlassSheet<String>(
       context,
@@ -280,7 +287,10 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     }
   }
 
-  Future<void> _layoutMenu(FolderMeta meta) async {
+  Future<void> _layoutMenu(FolderMeta meta) =>
+      runVaultAction(context, () => _layoutMenuImpl(meta));
+
+  Future<void> _layoutMenuImpl(FolderMeta meta) async {
     final choice = await showGlassSheet<Object>(
       context,
       builder: (context) => Column(
