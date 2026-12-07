@@ -81,6 +81,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ),
+        SliverToBoxAdapter(
+          child: (ref.watch(indexStateProvider).value?.syncing ?? false)
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.screen,
+                    Space.sm,
+                    Space.screen,
+                    0,
+                  ),
+                  child: Text(
+                    'Indexando o vault…',
+                    style: TypeScale.caption.copyWith(
+                      color: context.tokens.textTertiary,
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
         SliverToBoxAdapter(
           child: SizedBox(

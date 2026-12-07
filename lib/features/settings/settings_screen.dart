@@ -30,7 +30,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final service = await ref.read(vaultServiceProvider.future);
-      final stats = await service.indexer.rebuild();
+      final stats = await service.rebuild();
       messenger.showSnackBar(
         SnackBar(content: Text('Índice reconstruído: ${stats.scanned} itens.')),
       );
@@ -46,6 +46,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final controller = ref.read(settingsProvider.notifier);
     final storage = ref.watch(vaultServiceProvider).value?.storage;
     final vaultPath = storage is FileVaultStorage ? storage.root.path : '—';
+    final index = ref.watch(indexStateProvider).value;
+    final skipped = index?.last?.skipped ?? const <String>[];
     return LineableScaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -156,6 +158,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ],
                       ),
                     ),
+                    if (index?.syncing ?? false)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.sm),
+                        child: Text(
+                          'Indexando o vault…',
+                          style: TypeScale.caption.copyWith(
+                            color: t.textSecondary,
+                          ),
+                        ),
+                      ),
+                    if (skipped.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.sm),
+                        child: Text(
+                          '${skipped.length} arquivo(s) ignorado(s) por não '
+                          'poderem ser lidos: ${skipped.take(3).join(', ')}'
+                          '${skipped.length > 3 ? '…' : ''}',
+                          style: TypeScale.caption.copyWith(
+                            color: const Color(0xFFE5484D),
+                          ),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: Space.md),
                       child: MetalButton.secondary(
