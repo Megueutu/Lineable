@@ -250,9 +250,14 @@ class NodesPainter extends _GraphPainter {
 /// Layer 3: labels as cached paragraphs drawn in screen space (sharp text at
 /// any zoom). Only at full detail, plus the selected node at mid detail.
 class LabelsPainter extends _GraphPainter {
-  new(super.controller, super.style, this.cache);
+  new(super.controller, super.style, this.cache, {LabelCache? numbers})
+    : numbers = numbers ?? _numbers;
 
   final LabelCache cache;
+
+  /// Paragraphs for order badges (small, bold).
+  final LabelCache numbers;
+  static final _numbers = LabelCache(maxWidth: 16, fontSize: 9.5, weight: 700);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -283,15 +288,50 @@ class LabelsPainter extends _GraphPainter {
         Offset(c.dx - paragraph.width / 2, c.dy + r + 5),
       );
     }
+    _drawOrder(canvas, r);
+  }
+
+  final _badge = Paint();
+
+  /// Numbers the nodes of the focused Line in its color (`spec.md` §5.2).
+  void _drawOrder(Canvas canvas, double r) {
+    final f = controller.focusedLine;
+    if (f == null) return;
+    final cam = controller.camera;
+    final p = controller.positions;
+    final line = controller.scene.lines[f];
+    final seen = <int>{};
+    for (var k = 0; k < line.nodes.length; k++) {
+      final i = line.nodes[k];
+      if (!seen.add(i)) continue;
+      final c = Offset(
+        p[i * 2] * cam.scale + cam.offset.dx,
+        p[i * 2 + 1] * cam.scale + cam.offset.dy,
+      );
+      final center = c + Offset(r * 0.9, -r * 0.9);
+      canvas.drawCircle(center, 8, _badge..color = line.color);
+      final number = numbers.get(k, '${k + 1}', const Color(0xFF0B0B0C));
+      canvas.drawParagraph(
+        number,
+        center - Offset(number.width / 2, number.height / 2),
+      );
+    }
   }
 }
 
 /// LRU of laid-out label paragraphs (~500), keyed by node and look.
 class LabelCache {
-  new({this.capacity = 500, this.maxWidth = 120});
+  new({
+    this.capacity = 500,
+    this.maxWidth = 120,
+    this.fontSize = 11.5,
+    this.weight = 500,
+  });
 
   final int capacity;
   final double maxWidth;
+  final double fontSize;
+  final double weight;
   final _entries = <(int, String, Color), ui.Paragraph>{};
 
   ui.Paragraph get(int node, String title, Color color) {
@@ -305,14 +345,14 @@ class LabelCache {
               maxLines: 2,
               ellipsis: '…',
               fontFamily: Fonts.ui,
-              fontSize: 11.5,
+              fontSize: fontSize,
               height: 1.2,
             ),
           )
           ..pushStyle(
             ui.TextStyle(
               color: color,
-              fontVariations: const [FontVariation.weight(500)],
+              fontVariations: [FontVariation.weight(weight)],
             ),
           )
           ..addText(title);

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lineable/app/providers.dart';
 import 'package:lineable/app/router.dart';
 import 'package:lineable/data/index/index_queries.dart';
+import 'package:lineable/design/color_utils.dart';
 import 'package:lineable/design/components/buttons.dart';
 import 'package:lineable/design/components/chips.dart';
 import 'package:lineable/design/components/layout.dart';
@@ -30,22 +31,26 @@ enum SpaceView { graph, list }
 /// Espaço (`spec.md` §5.2), also used for Sub-espaços. The graph view lands
 /// with the graph engine; the list view shows the same children.
 class SpaceScreen extends ConsumerWidget {
-  const new({required this.spaceId, super.key});
+  const new({required this.spaceId, super.key, this.initialLine});
 
   /// Folder path of the Space.
   final String spaceId;
 
+  /// Line id to focus on open ("Ver no grafo").
+  final String? initialLine;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => SpaceThemeScope(
     path: spaceId,
-    child: _SpaceBody(path: spaceId),
+    child: _SpaceBody(path: spaceId, initialLine: initialLine),
   );
 }
 
 class _SpaceBody extends ConsumerStatefulWidget {
-  const new({required this.path});
+  const new({required this.path, this.initialLine});
 
   final String path;
+  final String? initialLine;
 
   @override
   ConsumerState<_SpaceBody> createState() => _SpaceBodyState();
@@ -56,6 +61,59 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
   ChildSort _sort = ChildSort.name;
   GraphController? _graph;
   GraphNode? _selected;
+  late String? _pendingLine = widget.initialLine;
+
+  void _onController(GraphController? c) {
+    _graph = c;
+    final pending = _pendingLine;
+    if (c == null || pending == null) return;
+    final index = c.scene.lines.indexWhere((l) => l.key == pending);
+    if (index >= 0) {
+      _pendingLine = null;
+      c.focusedLine = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  Future<void> _addToLine(GraphNode node) async {
+    final service = await ref.read(vaultServiceProvider.future);
+    final data = await service.queries.graph(widget.path);
+    final manual = [
+      for (final l in data?.lines ?? const <ResolvedLine>[])
+        if (l.def.mode == LineMode.manual) l.def,
+    ];
+    if (!mounted) return;
+    if (manual.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Crie uma line manual neste espaço.')),
+      );
+      return;
+    }
+    final line = await showGlassSheet<LineDef>(
+      context,
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionHeader('Adicionar à line'),
+          for (final def in manual)
+            SettingRow(
+              label: def.title,
+              trailing: def.nodes.contains(node.key)
+                  ? const Icon(LucideIcons.check, size: 16)
+                  : ColorDot(
+                      color: parseHexColor(def.color) ?? context.tokens.accent,
+                    ),
+              onTap: () => Navigator.of(context).pop(def),
+            ),
+        ],
+      ),
+    );
+    if (line == null || line.nodes.contains(node.key)) return;
+    await service.repository.setLineNodes(line.path, [...line.nodes, node.key]);
+  }
 
   FolderActions get _actions => FolderActions(ref, widget.path);
 
@@ -177,6 +235,8 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
             if (isNote) ('connect', 'Conectar a…', LucideIcons.link2),
             if (isNote) ('disconnect', 'Desconectar…', LucideIcons.unlink),
             if (isNote) ('look', 'Formato e cor', LucideIcons.hexagon),
+            if (isNote)
+              ('line', 'Adicionar à line…', LucideIcons.gitCommitHorizontal),
           ])
             SettingRow(
               label: label,
@@ -194,6 +254,8 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
         await _connectFrom(node);
       case 'disconnect':
         await _disconnectFrom(node);
+      case 'line':
+        await _addToLine(node);
       case 'look':
         final service = await ref.read(vaultServiceProvider.future);
         final note = await service.repository.readNote(node.path);
@@ -294,10 +356,32 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           else
             SpaceGraph(
               path: widget.path,
-              onController: (c) => _graph = c,
+              onController: _onController,
               onNodeTap: (node) => setState(() => _selected = node),
               onBackgroundTap: () => setState(() => _selected = null),
               onNodeLongPress: (node, _) => _nodeMenu(node),
+            ),
+          if (_view == SpaceView.graph && _focusedLineId() != null)
+            Positioned(
+              left: Space.md,
+              right: Space.md,
+              top: MediaQuery.paddingOf(context).top + 76,
+              child: _FocusCard(
+                line: _graph!.scene.lines[_graph!.focusedLine!],
+                title:
+                    lines
+                        .where((l) => idOfNotePath(l.path) == _focusedLineId())
+                        .firstOrNull
+                        ?.title ??
+                    '',
+                onTimeline: () {
+                  final line = lines.firstWhere(
+                    (l) => idOfNotePath(l.path) == _focusedLineId(),
+                  );
+                  context.push(Routes.line(line.path)).ignore();
+                },
+                onClose: () => setState(() => _graph?.focusedLine = null),
+              ),
             ),
           if (_view == SpaceView.graph && _selected != null)
             Positioned(
@@ -482,6 +566,69 @@ class _BottomBar extends StatelessWidget {
             tooltip: 'Criar',
             primary: true,
             onPressed: onCreate,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Foco: (Line) · n nodes" with Timeline and close (`spec.md` §5.2).
+class _FocusCard extends StatelessWidget {
+  const new({
+    required this.line,
+    required this.title,
+    required this.onTimeline,
+    required this.onClose,
+  });
+
+  final SceneLine line;
+  final String title;
+  final VoidCallback onTimeline;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return GlassSurface(
+      radius: Radii.lg,
+      shadow: false,
+      padding: const EdgeInsets.fromLTRB(Space.md, 4, 4, 4),
+      child: Row(
+        children: [
+          ColorDot(color: line.color, glow: true),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Foco: ',
+                    style: TextStyle(color: t.textTertiary),
+                  ),
+                  TextSpan(text: title),
+                  TextSpan(
+                    text: ' · ${line.nodes.length} nodes',
+                    style: TextStyle(color: t.textTertiary),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TypeScale.label.copyWith(color: t.textPrimary),
+            ),
+          ),
+          MetalButton.secondary(
+            label: 'Timeline',
+            icon: LucideIcons.gitCommitVertical,
+            height: 34,
+            onPressed: onTimeline,
+          ),
+          MetalIconButton(
+            icon: LucideIcons.x,
+            tooltip: 'Sair do foco',
+            size: 36,
+            onPressed: onClose,
           ),
         ],
       ),
