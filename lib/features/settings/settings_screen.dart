@@ -11,6 +11,7 @@ import 'package:lineable/design/components/surfaces.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
+import 'package:lineable/features/common/vault_action.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +38,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _rebuilding = false);
     }
+  }
+
+  Future<void> _emptyTrash() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Esvaziar lixeira?'),
+        content: const Text(
+          'Tudo em .trash/ será apagado de vez. Isso não pode ser desfeito.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Esvaziar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await runVaultAction(context, () async {
+      final service = await ref.read(vaultServiceProvider.future);
+      await service.repository.emptyTrash();
+    }, failure: 'Não foi possível esvaziar a lixeira.');
   }
 
   @override
@@ -189,6 +217,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         icon: LucideIcons.refreshCw,
                         expand: true,
                         onPressed: _rebuilding ? null : _rebuild,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.md),
+                      child: MetalButton.secondary(
+                        label: 'Esvaziar lixeira',
+                        icon: LucideIcons.trash2,
+                        expand: true,
+                        onPressed: _emptyTrash,
                       ),
                     ),
                   ],

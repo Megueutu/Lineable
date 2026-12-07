@@ -220,7 +220,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     message: switch (_filter) {
       NoteFilter.recent => 'Toque em Criar para escrever a primeira.',
       NoteFilter.loose => 'Notas fora de qualquer espaço aparecem aqui.',
-      NoteFilter.pinned => 'Fixe notas com pinned: true no frontmatter.',
+      NoteFilter.pinned =>
+        'Fixe notas pelo menu ⋯ da nota ou segurando o node.',
     },
   );
 
