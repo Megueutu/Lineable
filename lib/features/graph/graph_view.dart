@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/features/graph/graph_painters.dart';
 import 'package:lineable/features/graph/graph_scene.dart';
+import 'package:lineable/features/graph/graph_semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Interactive graph canvas: layered painters (each in its own
@@ -151,6 +152,18 @@ class GraphViewState extends State<GraphView>
     widget.onNodeLongPress?.call(hit, d.globalPosition);
   }
 
+  void _semanticTap(int node) {
+    _c.selected = node;
+    widget.onNodeTap?.call(node);
+  }
+
+  void _semanticLongPress(int node) {
+    _c.selected = node;
+    final box = context.findRenderObject() as RenderBox?;
+    final local = _c.camera.toScreen(_c.nodeWorld(node));
+    widget.onNodeLongPress?.call(node, box?.localToGlobal(local) ?? local);
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is PointerScrollEvent) {
       final factor = event.scrollDelta.dy > 0 ? 0.9 : 1.1;
@@ -202,6 +215,11 @@ class GraphViewState extends State<GraphView>
                     child: CustomPaint(
                       painter: LabelsPainter(_c, style, _labels),
                     ),
+                  ),
+                  GraphSemantics(
+                    controller: _c,
+                    onTap: _semanticTap,
+                    onLongPress: _semanticLongPress,
                   ),
                 ],
               ),

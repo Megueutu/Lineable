@@ -109,6 +109,54 @@ void main() {
     engine.dispose();
   });
 
+  testWidgets('nodes are exposed to screen readers and tappable', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final scene = GraphScene(
+      nodes: const [
+        SceneNode(
+          key: 'a',
+          title: 'Ideia',
+          kind: NodeKind.note,
+          shape: NodeShape.circle,
+        ),
+        SceneNode(
+          key: 'b',
+          title: 'Projetos',
+          kind: NodeKind.subspace,
+          shape: NodeShape.hexagon,
+        ),
+      ],
+      edges: Int32List.fromList([0, 1]),
+    );
+    final engine = LocalLayoutEngine(
+      nodeCount: 2,
+      edges: scene.edges,
+      layout: GraphLayout.tree,
+    );
+    final controller = GraphController(scene: scene, engine: engine);
+    int? tapped;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: GraphView(
+          controller: controller,
+          fitPadding: EdgeInsets.zero,
+          onNodeTap: (i) => tapped = i,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.semantics.byLabel('Projetos'), findsOne);
+    expect(find.semantics.byLabel('Ideia'), findsOne);
+    tester.semantics.tap(find.semantics.byLabel('Projetos'));
+    expect(tapped, 1);
+    handle.dispose();
+    controller.dispose();
+    engine.dispose();
+  });
+
   testWidgets('frame budget: 2k and 10k nodes paint fast with LOD', (
     tester,
   ) async {
