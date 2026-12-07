@@ -20,6 +20,7 @@ import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/document_header.dart';
 import 'package:lineable/features/common/note_picker.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:lineable/features/line/line_data.dart';
 import 'package:lineable/features/note/format_bar.dart';
 import 'package:lineable/features/note/markdown_controller.dart';
 import 'package:lineable/features/note/note_session.dart';
@@ -30,9 +31,12 @@ import 'package:material_ui/material_ui.dart';
 /// Note screen, "Documento" layout (`spec.md` §5.3): banner, icon, title,
 /// property chips, live-preview body and connections. Always editable.
 class NoteScreen extends ConsumerStatefulWidget {
-  const new({required this.noteId, super.key});
+  const new({required this.noteId, super.key, this.linePath});
 
   final String noteId;
+
+  /// When opened from a Line: shows previous/next along it.
+  final String? linePath;
 
   @override
   ConsumerState<NoteScreen> createState() => _NoteScreenState();
@@ -393,6 +397,8 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
               ],
             ),
           ),
+          if (!editing && widget.linePath != null)
+            _LineNav(linePath: widget.linePath!, noteId: session.meta.id),
           if (editing)
             FormatBar(
               controller: session.body,
@@ -592,6 +598,98 @@ class _Connections extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Previous/next along a Line, in its color (`spec.md` §5.3).
+class _LineNav extends ConsumerWidget {
+  const new({required this.linePath, required this.noteId});
+
+  final String linePath;
+  final String noteId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final line = ref.watch(lineProvider(linePath)).value;
+    if (line == null) return const SizedBox.shrink();
+    final t = context.tokens;
+    final notes = line.def.sort == 'date' ? byDate(line.notes) : line.notes;
+    final i = notes.indexWhere((n) => n.id == noteId);
+    if (i < 0) return const SizedBox.shrink();
+    final color = parseHexColor(line.def.color) ?? t.accent;
+    final prev = i > 0 ? notes[i - 1] : null;
+    final next = i < notes.length - 1 ? notes[i + 1] : null;
+    void go(NoteSummary note) =>
+        context.pushReplacement(Routes.note(note.id, line: linePath));
+
+    Widget side(NoteSummary? note, {required bool forward}) => Expanded(
+      child: note == null
+          ? const SizedBox()
+          : Semantics(
+              button: true,
+              label: forward
+                  ? 'Próxima: ${note.title}'
+                  : 'Anterior: ${note.title}',
+              child: Pressable(
+                onTap: () => go(note),
+                child: Row(
+                  mainAxisAlignment: forward
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.start,
+                  children: [
+                    if (!forward)
+                      Icon(LucideIcons.chevronLeft, size: 16, color: color),
+                    Flexible(
+                      child: Text(
+                        note.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TypeScale.caption.copyWith(color: t.textPrimary),
+                      ),
+                    ),
+                    if (forward)
+                      Icon(LucideIcons.chevronRight, size: 16, color: color),
+                  ],
+                ),
+              ),
+            ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Space.sm,
+        0,
+        Space.sm,
+        MediaQuery.paddingOf(context).bottom + Space.sm,
+      ),
+      child: GlassSurface(
+        radius: Radii.lg,
+        shadow: false,
+        edge: LinearGradient(
+          colors: [color.withValues(alpha: 0.7), color.withValues(alpha: 0.2)],
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.md,
+          vertical: Space.sm,
+        ),
+        child: Row(
+          children: [
+            side(prev, forward: false),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+              child: Text(
+                '${line.def.title} · ${i + 1}/${notes.length}',
+                style: TypeScale.caption.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            side(next, forward: true),
+          ],
+        ),
+      ),
     );
   }
 }

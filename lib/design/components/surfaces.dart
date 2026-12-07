@@ -107,12 +107,16 @@ class GlassSurface extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.shadow = true,
     this.bar = false,
+    this.edge,
   });
 
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry padding;
   final bool shadow;
+
+  /// Tints the metal edge (e.g. with a Line color).
+  final Gradient? edge;
 
   /// Uses the lighter top-bar fill.
   final bool bar;
@@ -125,6 +129,7 @@ class GlassSurface extends StatelessWidget {
     Widget content = MetalEdge(
       radius: radius,
       strong: true,
+      edge: edge,
       padding: padding,
       fill: BoxDecoration(
         color: fill,
