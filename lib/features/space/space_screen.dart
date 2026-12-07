@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lineable/app/providers.dart';
 import 'package:lineable/app/router.dart';
 import 'package:lineable/data/index/index_queries.dart';
-import 'package:lineable/design/color_utils.dart';
 import 'package:lineable/design/components/buttons.dart';
 import 'package:lineable/design/components/chips.dart';
 import 'package:lineable/design/components/layout.dart';
@@ -13,14 +12,13 @@ import 'package:lineable/design/tokens.dart';
 import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/codecs.dart';
 import 'package:lineable/domain/models.dart';
-import 'package:lineable/features/common/note_picker.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
 import 'package:lineable/features/common/vault_action.dart';
 import 'package:lineable/features/create/create_action.dart';
 import 'package:lineable/features/create/create_sheet.dart';
 import 'package:lineable/features/folder/folder_widgets.dart';
 import 'package:lineable/features/graph/graph_scene.dart';
-import 'package:lineable/features/note/note_sheets.dart';
+import 'package:lineable/features/space/node_actions.dart';
 import 'package:lineable/features/space/space_graph.dart';
 import 'package:lineable/features/space/theme_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -78,45 +76,9 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     }
   }
 
-  Future<void> _addToLine(GraphNode node) async {
-    final service = await ref.read(vaultServiceProvider.future);
-    final data = await service.queries.graph(widget.path);
-    final manual = [
-      for (final l in data?.lines ?? const <ResolvedLine>[])
-        if (l.def.mode == LineMode.manual) l.def,
-    ];
-    if (!mounted) return;
-    if (manual.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Crie uma line manual neste espaço.')),
-      );
-      return;
-    }
-    final line = await showGlassSheet<LineDef>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SectionHeader('Adicionar à line'),
-          for (final def in manual)
-            SettingRow(
-              label: def.title,
-              trailing: def.nodes.contains(node.key)
-                  ? const Icon(LucideIcons.check, size: 16)
-                  : ColorDot(
-                      color: parseHexColor(def.color) ?? context.tokens.accent,
-                    ),
-              onTap: () => Navigator.of(context).pop(def),
-            ),
-        ],
-      ),
-    );
-    if (line == null || line.nodes.contains(node.key)) return;
-    await service.repository.addToLine(line.path, node.key);
-  }
-
   FolderActions get _actions => FolderActions(ref, widget.path);
+
+  NodeActions get _nodes => NodeActions(context, ref, widget.path);
 
   Future<void> _more(FolderMeta meta) =>
       runVaultAction(context, () => _moreImpl(meta));
@@ -181,147 +143,6 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
       isFolder: true,
     );
     if (trashed && mounted) context.pop();
-  }
-
-  void _openNode(GraphNode node) {
-    if (isFolderNode(node)) {
-      final route = node.kind == NodeKind.static
-          ? Routes.folder(node.path)
-          : Routes.space(node.path);
-      context.push(route).ignore();
-    } else {
-      context.push(Routes.note(node.key)).ignore();
-    }
-  }
-
-  Future<void> _connectFrom(GraphNode node) async {
-    final picked = await showGlassSheet<NoteSummary>(
-      context,
-      builder: (_) => NotePickerSheet(exclude: {node.key}),
-    );
-    if (picked == null) return;
-    final service = await ref.read(vaultServiceProvider.future);
-    await service.repository.connect(node.path, LinkRef(to: picked.id));
-  }
-
-  Future<void> _disconnectFrom(GraphNode node) async {
-    final service = await ref.read(vaultServiceProvider.future);
-    final note = await service.repository.readNote(node.path);
-    if (!mounted) return;
-    if (note.meta.links.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Sem conexões de canvas. Links [[ ]] se editam no texto.',
-          ),
-        ),
-      );
-      return;
-    }
-    final target = await showGlassSheet<String>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SectionHeader('Desconectar de'),
-          for (final link in note.meta.links)
-            SettingRow(
-              label: link.label == null
-                  ? link.to
-                  : '${link.to} · ${link.label}',
-              trailing: const Icon(LucideIcons.unlink, size: 16),
-              onTap: () => Navigator.of(context).pop(link.to),
-            ),
-        ],
-      ),
-    );
-    if (target != null) {
-      await service.repository.disconnect(node.path, target);
-    }
-  }
-
-  Future<void> _nodeMenu(GraphNode node) =>
-      runVaultAction(context, () => _nodeMenuImpl(node));
-
-  Future<void> _nodeMenuImpl(GraphNode node) async {
-    final isNote = node.kind == NodeKind.note;
-    final action = await showGlassSheet<String>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(node.title),
-          for (final (key, label, icon) in [
-            ('open', 'Abrir', LucideIcons.arrowUpRight),
-            if (isNote) ('connect', 'Conectar a…', LucideIcons.link2),
-            if (isNote) ('disconnect', 'Desconectar…', LucideIcons.unlink),
-            if (isNote) ('look', 'Formato e cor', LucideIcons.hexagon),
-            if (isNote)
-              ('line', 'Adicionar à line…', LucideIcons.gitCommitHorizontal),
-            if (isNote) ('pin', 'Fixar / desafixar', LucideIcons.pin),
-            ('trash', 'Mover para a lixeira', LucideIcons.trash2),
-          ])
-            SettingRow(
-              label: label,
-              trailing: Icon(icon, size: 16),
-              onTap: () => Navigator.of(context).pop(key),
-            ),
-        ],
-      ),
-    );
-    if (!mounted || action == null) return;
-    switch (action) {
-      case 'open':
-        _openNode(node);
-      case 'connect':
-        await _connectFrom(node);
-      case 'disconnect':
-        await _disconnectFrom(node);
-      case 'line':
-        await _addToLine(node);
-      case 'pin':
-        final service = await ref.read(vaultServiceProvider.future);
-        final note = await service.repository.readNote(node.path);
-        final pinned = note.meta.properties['pinned'] == true;
-        await service.repository.updateNote(
-          node.path,
-          set: pinned ? const {} : const {'pinned': true},
-          remove: pinned ? const {'pinned'} : const {},
-        );
-      case 'trash':
-        final service = await ref.read(vaultServiceProvider.future);
-        if (!mounted) return;
-        await trashWithUndo(
-          context,
-          service.repository,
-          node.path,
-          title: node.title,
-          isFolder: !isNote,
-        );
-      case 'look':
-        final service = await ref.read(vaultServiceProvider.future);
-        final note = await service.repository.readNote(node.path);
-        if (!mounted) return;
-        final result = await showAppearanceSheet(
-          context,
-          shape: note.meta.shape,
-          color: note.meta.color,
-        );
-        if (result == null) return;
-        await service.repository.updateNote(
-          node.path,
-          set: {
-            if (result.shape != null) 'shape': result.shape!.key,
-            if (result.color != null) 'color': result.color,
-          },
-          remove: {
-            if (result.shape == null) 'shape',
-            if (result.color == null) 'color',
-          },
-        );
-    }
   }
 
   Future<void> _layoutMenu(FolderMeta meta) =>
@@ -406,7 +227,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
               onController: _onController,
               onNodeTap: (node) => setState(() => _selected = node),
               onBackgroundTap: () => setState(() => _selected = null),
-              onNodeLongPress: (node, _) => _nodeMenu(node),
+              onNodeLongPress: (node, _) => _nodes.menu(node),
             ),
           if (_view == SpaceView.graph && _focusedLineId() != null)
             Positioned(
@@ -437,9 +258,9 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
               bottom: MediaQuery.paddingOf(context).bottom + 96,
               child: _NodeCard(
                 node: _selected!,
-                onOpen: () => _openNode(_selected!),
+                onOpen: () => _nodes.open(_selected!),
                 onConnect: _selected!.kind == NodeKind.note
-                    ? () => _connectFrom(_selected!)
+                    ? () => _nodes.connectFrom(_selected!)
                     : null,
                 onClose: () => setState(() {
                   _selected = null;
