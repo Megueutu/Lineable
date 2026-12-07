@@ -15,6 +15,7 @@ import 'package:lineable/design/typography.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/create/create_action.dart';
 import 'package:lineable/features/create/create_sheet.dart';
+import 'package:lineable/features/space/space_previews.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,7 +153,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _spaceCard(BuildContext context, SpaceSummary space) {
+    final previews = ref.watch(spacePreviewsProvider).value;
+    final file = previews?.fileFor(space.path);
     return SpaceCard(
+      preview: file != null && file.existsSync() ? FileImage(file) : null,
       title: space.title,
       subtitle: [
         plural(space.noteCount, 'nota', 'notas'),
