@@ -351,6 +351,39 @@ class VaultRepository {
     await listener?.removed(path);
   });
 
+  /// Folder (hidden from listing and the index) that holds trashed entries.
+  static const trashFolder = '.trash';
+
+  /// Moves a note, Line or folder into [trashFolder] instead of deleting it,
+  /// so the action can be undone with [restoreEntry]. Returns the trash path.
+  Future<String> trashEntry(String path) => _locked(path, () async {
+    final normalized = normalizeVaultPath(path);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final target = '$trashFolder/$stamp/$normalized';
+    await storage.move(normalized, target);
+    await listener?.removed(normalized);
+    return target;
+  });
+
+  /// Puts an entry trashed by [trashEntry] back at [originalPath].
+  Future<void> restoreEntry(String trashPath, String originalPath) =>
+      _locked(originalPath, () async {
+        final normalized = normalizeVaultPath(originalPath);
+        await storage.move(trashPath, normalized);
+        await _changed(normalized);
+        if ((await storage.stat(normalized))?.isDirectory ?? false) {
+          // Index the whole subtree: a folder event only covers its meta.
+          for (final entry in await storage.list(normalized, recursive: true)) {
+            await _changed(entry.path);
+          }
+        }
+      });
+
+  /// Permanently removes everything in [trashFolder].
+  Future<void> emptyTrash() async {
+    if (await storage.exists(trashFolder)) await storage.delete(trashFolder);
+  }
+
   // ------------------------------------------------------------------ lines
 
   Future<String> createLine({
