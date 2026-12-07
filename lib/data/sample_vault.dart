@@ -87,7 +87,7 @@ abstract final class SampleVault {
     await note(
       viagem,
       'Orçamento',
-      body: '| item | valor |\n- Passagens\n- Hotéis\n- Trens',
+      body: '- Passagens\n- Hotéis\n- Trens',
       links: const [
         LinkRef(to: 'toquio'),
         LinkRef(to: 'pequim'),
