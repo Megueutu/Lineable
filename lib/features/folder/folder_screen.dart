@@ -62,6 +62,7 @@ class _FolderViewState extends ConsumerState<_FolderView> {
             ('banner', 'Banner', LucideIcons.image),
             if (meta.banner != null)
               ('no-banner', 'Remover banner', LucideIcons.imageOff),
+            ('trash', 'Mover para a lixeira', LucideIcons.trash2),
           ])
             SettingRow(
               label: label,
@@ -83,6 +84,17 @@ class _FolderViewState extends ConsumerState<_FolderView> {
         await _actions.pickBanner();
       case 'no-banner':
         await _actions.removeBanner();
+      case 'trash':
+        final service = await ref.read(vaultServiceProvider.future);
+        if (!mounted) return;
+        final trashed = await trashWithUndo(
+          context,
+          service.repository,
+          widget.path,
+          title: meta.title,
+          isFolder: true,
+        );
+        if (trashed && mounted) context.pop();
     }
   }
 

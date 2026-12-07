@@ -134,6 +134,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
             ('description', 'Editar descrição', LucideIcons.alignLeft),
             ('icon', 'Ícone', LucideIcons.smile),
             ('line', 'Nova line', LucideIcons.gitCommitHorizontal),
+            ('trash', 'Mover para a lixeira', LucideIcons.trash2),
           ])
             SettingRow(
               label: label,
@@ -164,7 +165,22 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           initialKind: CreateKind.line,
           folder: widget.path,
         );
+      case 'trash':
+        await _trashSelf(meta);
     }
+  }
+
+  Future<void> _trashSelf(FolderMeta meta) async {
+    final service = await ref.read(vaultServiceProvider.future);
+    if (!mounted) return;
+    final trashed = await trashWithUndo(
+      context,
+      service.repository,
+      widget.path,
+      title: meta.title,
+      isFolder: true,
+    );
+    if (trashed && mounted) context.pop();
   }
 
   void _openNode(GraphNode node) {
@@ -244,6 +260,8 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
             if (isNote) ('look', 'Formato e cor', LucideIcons.hexagon),
             if (isNote)
               ('line', 'Adicionar à line…', LucideIcons.gitCommitHorizontal),
+            if (isNote) ('pin', 'Fixar / desafixar', LucideIcons.pin),
+            ('trash', 'Mover para a lixeira', LucideIcons.trash2),
           ])
             SettingRow(
               label: label,
@@ -263,6 +281,25 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
         await _disconnectFrom(node);
       case 'line':
         await _addToLine(node);
+      case 'pin':
+        final service = await ref.read(vaultServiceProvider.future);
+        final note = await service.repository.readNote(node.path);
+        final pinned = note.meta.properties['pinned'] == true;
+        await service.repository.updateNote(
+          node.path,
+          set: pinned ? const {} : const {'pinned': true},
+          remove: pinned ? const {'pinned'} : const {},
+        );
+      case 'trash':
+        final service = await ref.read(vaultServiceProvider.future);
+        if (!mounted) return;
+        await trashWithUndo(
+          context,
+          service.repository,
+          node.path,
+          title: node.title,
+          isFolder: !isNote,
+        );
       case 'look':
         final service = await ref.read(vaultServiceProvider.future);
         final note = await service.repository.readNote(node.path);

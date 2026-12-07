@@ -237,12 +237,24 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
               onTap: () => Navigator.of(context).pop('no-banner'),
             ),
           SettingRow(
+            label: session.meta.properties['pinned'] == true
+                ? 'Desafixar'
+                : 'Fixar',
+            trailing: Icon(
+              session.meta.properties['pinned'] == true
+                  ? LucideIcons.pinOff
+                  : LucideIcons.pin,
+              size: 16,
+            ),
+            onTap: () => Navigator.of(context).pop('pin'),
+          ),
+          SettingRow(
             label: 'Formato e cor do node',
             trailing: const Icon(LucideIcons.hexagon, size: 16),
             onTap: () => Navigator.of(context).pop('appearance'),
           ),
           SettingRow(
-            label: 'Excluir nota',
+            label: 'Mover para a lixeira',
             divider: false,
             trailing: const Icon(
               LucideIcons.trash2,
@@ -260,6 +272,12 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
         await _pickBanner();
       case 'no-banner':
         await session.updateMeta(remove: {'banner'});
+      case 'pin':
+        if (session.meta.properties['pinned'] == true) {
+          await session.updateMeta(remove: {'pinned'});
+        } else {
+          await session.updateMeta(set: {'pinned': true});
+        }
       case 'appearance':
         final result = await showAppearanceSheet(
           context,
@@ -284,33 +302,21 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
 
   Future<void> _delete() async {
     final session = _session!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Excluir nota?'),
-        content: Text(
-          '"${session.meta.title}" será apagada do vault. '
-          'Isso não pode ser desfeito.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
     // Stop autosave first so a pending flush cannot recreate the file.
-    await session.close(discard: true);
-    await _service!.repository.deleteEntry(session.path);
+    await session.close();
+    if (!mounted) return;
+    // The session is closed either way, so leave even if trashing failed
+    // (the note is then still in the vault, with every edit saved).
+    await trashWithUndo(
+      context,
+      _service!.repository,
+      session.path,
+      title: session.meta.title,
+    );
+    if (!mounted) return;
     _session = null;
     session.dispose();
-    if (mounted) context.pop();
+    context.pop();
   }
 
   // ----------------------------------------------------------------- layout
