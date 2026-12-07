@@ -28,7 +28,7 @@ Future<void> _loadFonts() async {
     final loader = FontLoader(family);
     for (final f in files) {
       final bytes = File('assets/fonts/$f').readAsBytesSync();
-      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      loader.addFont(Future.syncValue(ByteData.sublistView(bytes)));
     }
     await loader.load();
   }
@@ -47,8 +47,9 @@ Future<void> _shot(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('build/screens/$name.png')..createSync(recursive: true);
-    file.writeAsBytesSync(png!.buffer.asUint8List());
+    File('build/screens/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(png!.buffer.asUint8List());
     image.dispose();
   });
 }
