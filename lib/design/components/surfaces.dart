@@ -140,10 +140,9 @@ class GlassSurface extends StatelessWidget {
     if (!solid) {
       content = ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: Glass.blur, sigmaY: Glass.blur),
-          child: content,
-        ),
+        child: BackdropGroup.of(context) == null
+            ? BackdropFilter(filter: _blur, child: content)
+            : BackdropFilter.grouped(filter: _blur, child: content),
       );
     }
     if (!shadow) return content;
@@ -272,3 +271,5 @@ class Pressable extends StatelessWidget {
   Widget build(BuildContext context) =>
       _Pressable(onTap: onTap, onLongPress: onLongPress, child: child);
 }
+
+final _blur = ImageFilter.blur(sigmaX: Glass.blur, sigmaY: Glass.blur);

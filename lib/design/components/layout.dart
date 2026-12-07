@@ -33,22 +33,43 @@ class LineableScaffold extends StatelessWidget {
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: AppBackground(
-        child: Stack(
-          children: [
-            ?background,
-            SafeArea(bottom: false, child: body),
-            if (floating != null)
-              Positioned(
-                left: Space.md,
-                right: Space.md,
-                bottom: MediaQuery.paddingOf(context).bottom + Space.xxl,
-                child: Center(child: floating),
-              ),
-          ],
+        child: _SharedBackdrop(
+          child: Stack(
+            children: [
+              ?background,
+              SafeArea(bottom: false, child: body),
+              if (floating != null)
+                Positioned(
+                  left: Space.md,
+                  right: Space.md,
+                  bottom: MediaQuery.paddingOf(context).bottom + Space.xxl,
+                  child: Center(child: floating),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// One shared backdrop layer for every glass panel on the screen: blurring
+/// once instead of per panel keeps the graph screens smooth.
+class _SharedBackdrop extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SharedBackdrop> createState() => _SharedBackdropState();
+}
+
+class _SharedBackdropState extends State<_SharedBackdrop> {
+  final _key = BackdropKey();
+
+  @override
+  Widget build(BuildContext context) =>
+      BackdropGroup(backdropKey: _key, child: widget.child);
 }
 
 /// Overline section header with an optional trailing action.
