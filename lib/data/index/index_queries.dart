@@ -596,6 +596,26 @@ class IndexQueries implements VaultLookup {
     return result;
   }
 
+  /// Emits whenever any indexed entry changes (coarse trigger for views
+  /// that combine several queries).
+  Stream<void> watchChanges() => db
+      .customSelect(
+        'SELECT MAX(mtime) AS m, COUNT(*) AS c FROM entries',
+        readsFrom: {db.entries, db.edges, db.lineItems},
+      )
+      .watch()
+      .map((_) {});
+
+  /// Notes for [ids], in the same order; unknown ids are skipped.
+  Future<List<NoteSummary>> notesByIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final rows = await (db.select(
+      db.entries,
+    )..where((e) => e.kind.equals('note') & e.entryId.isIn(ids))).get();
+    final byId = {for (final r in rows) r.entryId: NoteSummary.fromRow(r)};
+    return [for (final id in ids) ?byId[id]];
+  }
+
   /// Ordered node ids of a Line: manual order, or the auto filter/sort.
   Future<List<String>> lineNodeIds(LineDef def) async {
     if (def.mode == LineMode.manual) {
