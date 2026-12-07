@@ -123,7 +123,9 @@ class EdgesPainter extends _GraphPainter {
       canvas.drawPath(
         path,
         _neutral
-          ..color = style.edge.withValues(alpha: focus == null ? 1 : 0.25)
+          ..color = style.edge.withValues(
+            alpha: focus == null ? 1 : 1 - 0.75 * controller.focusProgress,
+          )
           ..strokeWidth = (1.2 * math.sqrt(s)).clamp(0.6, 1.6),
       );
     }
@@ -194,7 +196,7 @@ class NodesPainter extends _GraphPainter {
         p[i * 2 + 1] * s + cam.offset.dy,
       );
       final dim = focus != null && !focus.contains(i);
-      final alpha = dim ? 0.25 : 1.0;
+      final alpha = dim ? 1 - 0.75 * controller.focusProgress : 1.0;
       final color = node.color ?? style.nodeStroke;
       final shape = nodeShapePath(node.shape, c, r);
       canvas

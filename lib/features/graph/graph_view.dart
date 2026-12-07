@@ -29,7 +29,8 @@ class GraphView extends StatefulWidget {
   State<GraphView> createState() => GraphViewState();
 }
 
-class GraphViewState extends State<GraphView> {
+class GraphViewState extends State<GraphView>
+    with SingleTickerProviderStateMixin {
   final _labels = LabelCache();
   Size _size = Size.zero;
   bool _fitted = false;
@@ -40,10 +41,42 @@ class GraphViewState extends State<GraphView> {
 
   GraphController get _c => widget.controller;
 
+  late final AnimationController _focus =
+      AnimationController(vsync: this, duration: Motion.focus)..addListener(() {
+        widget.controller.focusProgress = Motion.emphasized.transform(
+          _focus.value,
+        );
+      });
+  int? _lastFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastFocus = widget.controller.focusedLine;
+    widget.controller.addListener(_watchFocus);
+  }
+
+  void _watchFocus() {
+    final f = widget.controller.focusedLine;
+    if (f == _lastFocus) return;
+    _lastFocus = f;
+    if (f != null) _focus.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_watchFocus);
+    _focus.dispose();
+    super.dispose();
+  }
+
   @override
   void didUpdateWidget(GraphView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_watchFocus);
+      widget.controller.addListener(_watchFocus);
+      _lastFocus = widget.controller.focusedLine;
       _labels.clear();
       _fitted = false;
     }

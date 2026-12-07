@@ -88,6 +88,16 @@ class GraphController extends ChangeNotifier {
     notifyListeners();
   }
 
+  double _focusProgress = 1;
+
+  /// 0→1 while entering focus (`DESIGN.md` §7 `focus`, driven by the view).
+  double get focusProgress => _focusProgress;
+  set focusProgress(double value) {
+    if (value == _focusProgress) return;
+    _focusProgress = value;
+    notifyListeners();
+  }
+
   /// Index in [GraphScene.lines] of the Line in focus (`spec.md` §5.2).
   int? get focusedLine => _focusedLine;
   set focusedLine(int? value) {
