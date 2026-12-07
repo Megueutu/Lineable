@@ -84,7 +84,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 262,
+            // The empty state sizes itself (its buttons may wrap).
+            height: spaces.isEmpty ? null : 262,
             child: spaces.isEmpty
                 ? _FirstSpaceCard(onCreate: () => _createSpace(context))
                 : ListView.separated(
