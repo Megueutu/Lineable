@@ -61,11 +61,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: 2k nodes a 60 fps e 10k a ≥45 fps em perfil, num Android intermediário.
 - _Feito_: simulação Barnes–Hut (500 nodes assentam em ~0,27 s; tick de 2k ~4,4 ms no desktop), isolate com `TransferableTypedData`, layouts árvore/radial, câmera própria, índice espacial em grade, 3 camadas com LOD e cache de rótulos. Gravação de frame: 2k nodes ~2,4 ms (zoom 1) / ~4,3 ms (zoom 0,5); 10k ~0,5 ms (pontos). _Pendente_: medir fps em `--profile` num Android real.
 
-## Fase 8 — Tela do Espaço ☐
+## Fase 8 — Tela do Espaço ☑
 - Grafo integrado ao índice; formatos em 3 níveis; node solto/referência.
 - Long-press (menu), conectar por menu ou borda, mover temporário.
 - Layouts força/árvore/radial; prévias PNG para a inicial.
 - **Pronto quando**: criar conexões no canvas grava `links:` e o grafo reage em tempo real.
+- _Feito_: conexão pelo menu do long-press (arrastar até a borda fica para depois); arrastar move o node temporariamente (pin/unpin); posições salvas no índice para warm start.
 
 ## Fase 9 — Lines ☐
 - Lines manuais e automáticas (`.line.md`), cores, chips na barra inferior.
