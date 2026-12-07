@@ -24,6 +24,7 @@ final vaultServiceProvider = FutureProvider<VaultService>((ref) async {
         databaseDirectory: getApplicationSupportDirectory,
       ),
     ),
+    waitForSync: false,
   );
   ref.onDispose(service.close);
   return service;
@@ -47,6 +48,13 @@ Stream<T> _fromQueries<T>(
   final service = await ref.watch(vaultServiceProvider.future);
   yield* select(service.queries);
 }
+
+/// Indexing progress (background sync after startup, rebuilds).
+final indexStateProvider = StreamProvider<IndexState>((ref) async* {
+  final service = await ref.watch(vaultServiceProvider.future);
+  yield service.state;
+  yield* service.states;
+});
 
 final spacesProvider = StreamProvider<List<SpaceSummary>>(
   (ref) => _fromQueries(ref, (q) => q.watchSpaces()),
