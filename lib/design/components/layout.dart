@@ -383,6 +383,12 @@ Future<T?> showGlassSheet<T>(
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x99050506),
+    // `sheet` motion: quick rise with a soft settle.
+    sheetAnimationStyle: const AnimationStyle(
+      duration: Duration(milliseconds: 320),
+      reverseDuration: Duration(milliseconds: 220),
+      curve: Cubic(0.2, 0.9, 0.3, 1.04),
+    ),
     builder: (context) => Padding(
       padding: EdgeInsets.only(
         left: Space.sm,
