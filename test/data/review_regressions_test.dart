@@ -114,4 +114,24 @@ void main() {
     expect(note.body, 'corpo');
     await service.close();
   });
+
+  test('search follows edits and deletes (fts keyed by rowid)', () async {
+    final storage = MemoryVaultStorage();
+    final service = await open(storage);
+    final repo = service.repository;
+    final a = await repo.createNote(folder: '', title: 'A', body: 'lanterna');
+    final b = await repo.createNote(folder: '', title: 'B', body: 'lanterna');
+    expect(await service.queries.search('lanterna'), hasLength(2));
+
+    await repo.updateNote(a, body: 'dragão');
+    expect((await service.queries.search('lanterna')).single.path, b);
+    expect((await service.queries.search('dragao')).single.path, a);
+
+    await repo.deleteEntry(b);
+    expect(await service.queries.search('lanterna'), isEmpty);
+    // A new note may reuse the freed rowid: no stale hits.
+    await repo.createNote(folder: '', title: 'C', body: 'outro');
+    expect(await service.queries.search('lanterna'), isEmpty);
+    await service.close();
+  });
 }

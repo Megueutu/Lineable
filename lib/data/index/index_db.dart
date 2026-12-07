@@ -99,7 +99,8 @@ class IndexDb extends _$IndexDb {
   /// Bump to force a rebuild: the index is a cache, so migrations simply drop
   /// and recreate everything (the indexer then rescans the vault).
   @override
-  int get schemaVersion => 1;
+  // 2: FTS rows keyed by the entry rowid.
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

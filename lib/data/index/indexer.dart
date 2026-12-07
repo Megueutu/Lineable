@@ -289,7 +289,7 @@ class Indexer implements VaultChangeListener {
         if (!fresh.contains(p.path)) {
           await _deleteRows(p.path);
         }
-        await db
+        final rowid = await db
             .into(db.entries)
             .insert(
               EntriesCompanion.insert(
@@ -341,8 +341,11 @@ class Indexer implements VaultChangeListener {
         });
         if (p.ftsBody != null) {
           await db.customInsert(
-            'INSERT INTO notes_fts(path, title, body) VALUES (?, ?, ?)',
+            // FTS rows share the entry's rowid so deletes are O(log n).
+            'INSERT INTO notes_fts(rowid, path, title, body) '
+            'VALUES (?, ?, ?, ?)',
             variables: [
+              Variable(rowid),
               Variable(p.path),
               Variable(p.title),
               Variable(p.ftsBody),
@@ -354,16 +357,19 @@ class Indexer implements VaultChangeListener {
   }
 
   Future<void> _deleteRows(String path) async {
+    // Before the entry row goes: the FTS row is found through its rowid
+    // (filtering FTS5 on the UNINDEXED path column would scan the table).
+    await db.customUpdate(
+      'DELETE FROM notes_fts WHERE rowid IN '
+      '(SELECT rowid FROM entries WHERE path = ?)',
+      variables: [Variable(path)],
+      updates: {},
+    );
     await (db.delete(db.entries)..where((e) => e.path.equals(path))).go();
     await (db.delete(db.tags)..where((e) => e.path.equals(path))).go();
     await (db.delete(db.props)..where((e) => e.path.equals(path))).go();
     await (db.delete(db.edges)..where((e) => e.fromPath.equals(path))).go();
     await (db.delete(db.lineItems)..where((e) => e.linePath.equals(path))).go();
-    await db.customUpdate(
-      'DELETE FROM notes_fts WHERE path = ?',
-      variables: [Variable(path)],
-      updates: {},
-    );
   }
 }
 
