@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lineable/data/vault/vault_storage.dart';
 import 'package:lineable/domain/codecs.dart';
 import 'package:lineable/domain/frontmatter.dart';
@@ -6,13 +8,17 @@ import 'package:lineable/domain/slug.dart';
 
 /// A note with its body, as read from disk.
 class LoadedNote {
-  const new(this.meta, this.body, this.raw);
+  const new(this.meta, this.body, this.raw, {this.broken = false});
 
   final NoteMeta meta;
   final String body;
 
   /// Full file content (needed to apply format-preserving updates).
   final String raw;
+
+  /// The frontmatter is invalid YAML: [body] is the whole raw file and the
+  /// note must be saved verbatim ([VaultRepository.writeRaw]) until fixed.
+  final bool broken;
 }
 
 /// Fast lookups the repository needs. The index implements it; without one
@@ -46,6 +52,24 @@ class VaultRepository {
 
   Future<void> _changed(String path) async {
     await listener?.changed(path);
+  }
+
+  final _locks = <String, Future<void>>{};
+
+  /// Runs [job] after any other locked job on [path] finished, so
+  /// read-modify-write sequences on one file never interleave (editor saves,
+  /// frontmatter edits, connections, deletes). Unrelated files run freely.
+  Future<T> _locked<T>(String path, Future<T> Function() job) {
+    final previous = _locks[path] ?? Future<void>.value();
+    final result = previous.then((_) => job());
+    final done = result.then<void>((_) {}, onError: (Object _) {});
+    _locks[path] = done;
+    unawaited(
+      done.whenComplete(
+        () => _locks.removeWhere((k, v) => k == path && identical(v, done)),
+      ),
+    );
+    return result;
   }
 
   Future<void> _write(String path, String content) async {
@@ -100,13 +124,20 @@ class VaultRepository {
     Map<String, Object?> set = const {},
     Set<String> remove = const {},
     String? description,
-  }) async {
+  }) {
     final metaPath = '$path/$metaFileName';
-    var content = await storage.exists(metaPath)
-        ? await storage.readText(metaPath)
-        : '';
-    content = _applyEdits(content, set: set, remove: remove, body: description);
-    await _write(metaPath, content);
+    return _locked(metaPath, () async {
+      var content = await storage.exists(metaPath)
+          ? await storage.readText(metaPath)
+          : '';
+      content = _applyEdits(
+        content,
+        set: set,
+        remove: remove,
+        body: description,
+      );
+      await _write(metaPath, content);
+    });
   }
 
   // ------------------------------------------------------------------ notes
@@ -134,17 +165,31 @@ class VaultRepository {
 
   Future<LoadedNote> readNote(String path) async {
     final raw = await storage.readText(path);
-    MarkdownDocument doc;
     try {
-      doc = Frontmatter.parse(raw);
+      final doc = Frontmatter.parse(raw);
+      return LoadedNote(NoteCodec.decode(path, doc), doc.body, raw);
     } on FrontmatterException {
-      doc = MarkdownDocument(data: const {}, body: raw);
+      final doc = MarkdownDocument(data: const {}, body: raw);
+      return LoadedNote(NoteCodec.decode(path, doc), raw, raw, broken: true);
     }
-    return LoadedNote(NoteCodec.decode(path, doc), doc.body, raw);
   }
+
+  /// Writes a note's full content verbatim (notes with broken frontmatter).
+  Future<void> writeRaw(String path, String content) =>
+      _locked(path, () => _write(path, content));
 
   /// Updates frontmatter keys (format-preserving) and optionally the body.
   Future<void> updateNote(
+    String path, {
+    Map<String, Object?> set = const {},
+    Set<String> remove = const {},
+    String? body,
+  }) => _locked(
+    path,
+    () => _updateNote(path, set: set, remove: remove, body: body),
+  );
+
+  Future<void> _updateNote(
     String path, {
     Map<String, Object?> set = const {},
     Set<String> remove = const {},
@@ -175,30 +220,34 @@ class VaultRepository {
   }
 
   /// Adds a canvas connection from [fromPath] described by [link] (idempotent).
-  Future<void> connect(String fromPath, LinkRef link) async {
-    final note = await readNote(fromPath);
-    if (note.meta.id == link.to ||
-        note.meta.links.any((l) => l.to == link.to)) {
-      return;
-    }
-    await updateNote(
-      fromPath,
-      set: {
-        'links': NoteCodec.encodeLinks([...note.meta.links, link]),
-      },
-    );
-  }
+  Future<void> connect(String fromPath, LinkRef link) =>
+      _locked(fromPath, () async {
+        final note = await readNote(fromPath);
+        if (note.meta.id == link.to ||
+            note.meta.links.any((l) => l.to == link.to)) {
+          return;
+        }
+        await _updateNote(
+          fromPath,
+          set: {
+            'links': NoteCodec.encodeLinks([...note.meta.links, link]),
+          },
+        );
+      });
 
-  Future<void> disconnect(String fromPath, String toId) async {
-    final note = await readNote(fromPath);
-    final links = note.meta.links.where((l) => l.to != toId).toList();
-    if (links.length == note.meta.links.length) return;
-    await updateNote(
-      fromPath,
-      set: links.isEmpty ? const {} : {'links': NoteCodec.encodeLinks(links)},
-      remove: links.isEmpty ? const {'links'} : const {},
-    );
-  }
+  Future<void> disconnect(String fromPath, String toId) => _locked(
+    fromPath,
+    () async {
+      final note = await readNote(fromPath);
+      final links = note.meta.links.where((l) => l.to != toId).toList();
+      if (links.length == note.meta.links.length) return;
+      await _updateNote(
+        fromPath,
+        set: links.isEmpty ? const {} : {'links': NoteCodec.encodeLinks(links)},
+        remove: links.isEmpty ? const {'links'} : const {},
+      );
+    },
+  );
 
   /// Moves a note to another folder (its id, and so every reference, stays).
   Future<String> moveNote(String path, String toFolder) async {
@@ -247,7 +296,13 @@ class VaultRepository {
   ) async {
     if (!await storage.exists(path)) return;
     final raw = await storage.readText(path);
-    final doc = Frontmatter.parse(raw);
+    final MarkdownDocument doc;
+    try {
+      doc = Frontmatter.parse(raw);
+    } on FrontmatterException {
+      // Broken YAML: leave the file untouched rather than abort the rename.
+      return;
+    }
     final meta = NoteCodec.decode(path, doc);
     final newBody = WikiLinks.rename(doc.body, from, to);
     final linksChanged = meta.links.any((l) => l.to == from);
@@ -291,10 +346,10 @@ class VaultRepository {
   }
 
   /// Deletes a note, Line or folder (recursively).
-  Future<void> deleteEntry(String path) async {
+  Future<void> deleteEntry(String path) => _locked(path, () async {
     await storage.delete(path);
     await listener?.removed(path);
-  }
+  });
 
   // ------------------------------------------------------------------ lines
 
@@ -329,16 +384,31 @@ class VaultRepository {
   Future<LineDef> readLine(String path) async =>
       LineCodec.decode(path, Frontmatter.parse(await storage.readText(path)));
 
-  Future<void> updateLine(
-    String path, {
-    Map<String, Object?> set = const {},
-  }) async {
-    final raw = await storage.readText(path);
-    await _write(path, Frontmatter.update(raw, set: set));
-  }
+  Future<void> updateLine(String path, {Map<String, Object?> set = const {}}) =>
+      _locked(path, () async {
+        final raw = await storage.readText(path);
+        await _write(path, Frontmatter.update(raw, set: set));
+      });
 
   Future<void> setLineNodes(String path, List<String> nodes) =>
       updateLine(path, set: {'nodes': nodes});
+
+  /// Appends a note to a manual Line, re-reading the file under the lock so
+  /// concurrent edits are not lost. No-op if it is already there.
+  Future<void> addToLine(String path, String noteId) => _locked(path, () async {
+    final raw = await storage.readText(path);
+    final line = LineCodec.decode(path, Frontmatter.parse(raw));
+    if (line.nodes.contains(noteId)) return;
+    await _write(
+      path,
+      Frontmatter.update(
+        raw,
+        set: {
+          'nodes': [...line.nodes, noteId],
+        },
+      ),
+    );
+  });
 
   // ----------------------------------------------------------------- assets
 
