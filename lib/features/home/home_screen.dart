@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lineable/app/providers.dart';
 import 'package:lineable/app/router.dart';
 import 'package:lineable/data/index/index_queries.dart';
+import 'package:lineable/data/sample_vault.dart';
 import 'package:lineable/design/color_utils.dart';
 import 'package:lineable/design/components/buttons.dart';
 import 'package:lineable/design/components/chips.dart';
@@ -208,22 +209,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       showCreateSheet(context, initialKind: CreateKind.space);
 }
 
-class _FirstSpaceCard extends StatelessWidget {
+class _FirstSpaceCard extends ConsumerWidget {
   const new({required this.onCreate});
 
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.screen),
       child: EmptyState(
         title: 'Seu primeiro espaço',
         message: 'Espaços são quadros de notas conectadas.',
-        action: MetalButton(
-          label: 'Criar espaço',
-          icon: LucideIcons.plus,
-          onPressed: onCreate,
+        action: Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.sm,
+          alignment: WrapAlignment.center,
+          children: [
+            MetalButton(
+              label: 'Criar espaço',
+              icon: LucideIcons.plus,
+              onPressed: onCreate,
+            ),
+            MetalButton.secondary(
+              label: 'Ver exemplo',
+              icon: LucideIcons.sparkles,
+              onPressed: () async {
+                final service = await ref.read(vaultServiceProvider.future);
+                await SampleVault.seed(service.repository);
+              },
+            ),
+          ],
         ),
       ),
     );
