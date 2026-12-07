@@ -68,11 +68,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: criar conexões no canvas grava `links:` e o grafo reage em tempo real.
 - _Feito_: conexão pelo menu do long-press (arrastar até a borda fica para depois); arrastar move o node temporariamente (pin/unpin); posições salvas no índice para warm start.
 
-## Fase 9 — Lines ☐
+## Fase 9 — Lines ☑
 - Lines manuais e automáticas (`.line.md`), cores, chips na barra inferior.
 - Anel segmentado, arestas paralelas estilo metrô.
 - Foco (esmaecimento, numeração, cartão), Timeline (manual/por data), navegação anterior/próxima na Nota.
 - **Pronto quando**: os protótipos de Foco e Timeline estão reproduzidos e editar a ordem altera o `.line.md`.
+- _Feito_: chips com foco, anéis segmentados, trilhos coloridos, numeração no foco, cartão de foco, Timeline (Manual/Por data, Adicionar nota, Ver no grafo), anterior/próxima na nota, "Adicionar à line" no menu do node.
 
 ## Fase 10 — Polimento e release ☐
 - Estados vazios, onboarding com vault de exemplo, tema claro revisado, animações do `DESIGN.md` §7.
