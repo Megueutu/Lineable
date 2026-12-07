@@ -20,6 +20,7 @@ import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/document_header.dart';
 import 'package:lineable/features/common/note_picker.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:lineable/features/common/vault_action.dart';
 import 'package:lineable/features/line/line_data.dart';
 import 'package:lineable/features/note/format_bar.dart';
 import 'package:lineable/features/note/markdown_controller.dart';
@@ -136,7 +137,12 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
 
   // ---------------------------------------------------------------- actions
 
-  Future<void> _editIcon() async {
+  Future<void> _guard(Future<void> Function() action) =>
+      runVaultAction(context, action);
+
+  Future<void> _editIcon() => _guard(_editIconImpl);
+
+  Future<void> _editIconImpl() async {
     final session = _session!;
     final value = await showTextSheet(
       context,
@@ -151,7 +157,9 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
         : session.updateMeta(set: {'icon': value}));
   }
 
-  Future<void> _addProperty() async {
+  Future<void> _addProperty() => _guard(_addPropertyImpl);
+
+  Future<void> _addPropertyImpl() async {
     final result = await showPropertySheet(context);
     if (result == null) return;
     final (key, value) = result;
@@ -165,7 +173,10 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
     }
   }
 
-  Future<void> _editProperty(String key, Object? current) async {
+  Future<void> _editProperty(String key, Object? current) =>
+      _guard(() => _editPropertyImpl(key, current));
+
+  Future<void> _editPropertyImpl(String key, Object? current) async {
     final value = await showTextSheet(
       context,
       title: key,
@@ -179,7 +190,9 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
         : session.setProperty(key, parsePropertyValue(value)));
   }
 
-  Future<void> _connect() async {
+  Future<void> _connect() => _guard(_connectImpl);
+
+  Future<void> _connectImpl() async {
     final session = _session!;
     final picked = await showGlassSheet<NoteSummary>(
       context,
@@ -200,7 +213,9 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
     await _session!.setImage('banner', file.name, await file.readAsBytes());
   }
 
-  Future<void> _more() async {
+  Future<void> _more() => _guard(_moreImpl);
+
+  Future<void> _moreImpl() async {
     final session = _session!;
     final action = await showGlassSheet<String>(
       context,
@@ -290,6 +305,8 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    // Stop autosave first so a pending flush cannot recreate the file.
+    await session.close(discard: true);
     await _service!.repository.deleteEntry(session.path);
     _session = null;
     session.dispose();
@@ -346,6 +363,18 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
                 CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(child: _header(context, meta)),
+                    if (session.broken || session.saveError != null)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.screen,
+                          0,
+                          Space.screen,
+                          Space.lg,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: _StatusBanner(session: session),
+                        ),
+                      ),
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Space.screen,
@@ -453,6 +482,7 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
           TextField(
             controller: _title,
             focusNode: _titleFocus,
+            readOnly: _session?.broken ?? false,
             maxLines: null,
             textInputAction: TextInputAction.done,
             cursorColor: t.textPrimary,
@@ -484,7 +514,7 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
         MetalChip(
           label: '#$tag',
           height: 28,
-          onTap: () async {
+          onTap: () => _guard(() async {
             final value = await showTextSheet(
               context,
               title: 'Tag',
@@ -494,7 +524,7 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
             if (value == null) return;
             await _session!.removeTag(tag);
             if (value.isNotEmpty) await _session!.addTag(value);
-          },
+          }),
         ),
       for (final entry in meta.properties.entries)
         MetalChip(
@@ -689,6 +719,48 @@ class _LineNav extends ConsumerWidget {
             side(next, forward: true),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Warns about broken frontmatter and failed saves (with retry).
+class _StatusBanner extends StatelessWidget {
+  const new({required this.session});
+
+  final NoteSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final error = session.saveError;
+    const danger = Color(0xFFE5484D);
+    return Container(
+      padding: const EdgeInsets.all(Space.md),
+      decoration: BoxDecoration(
+        color: danger.withValues(alpha: 0.1),
+        border: Border.all(color: danger.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(Radii.md),
+      ),
+      child: Row(
+        children: [
+          const Icon(LucideIcons.triangleAlert, size: 18, color: danger),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Text(
+              error != null
+                  ? 'Não salvo: $error'
+                  : 'Frontmatter inválido. O arquivo é editado como texto; '
+                        'corrija o YAML entre --- para voltar às propriedades.',
+              style: TypeScale.caption.copyWith(color: t.textPrimary),
+            ),
+          ),
+          if (error != null)
+            TextButton(
+              onPressed: session.flush,
+              child: const Text('Tentar de novo'),
+            ),
+        ],
       ),
     );
   }
