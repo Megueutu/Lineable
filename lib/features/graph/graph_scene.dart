@@ -64,14 +64,27 @@ class GraphScene {
 /// it; it re-notifies when the camera moves, a layout frame arrives, or
 /// selection/focus change.
 class GraphController extends ChangeNotifier {
-  new({required this.scene, required this.engine, GraphCamera? camera})
+  new({required this._scene, required this.engine, GraphCamera? camera})
     : camera = camera ?? GraphCamera() {
     this.camera.addListener(notifyListeners);
     engine.addListener(_onFrame);
   }
 
-  final GraphScene scene;
+  GraphScene _scene;
   final LayoutEngine engine;
+
+  GraphScene get scene => _scene;
+
+  /// Restyles in place (titles, colors, Lines) when nodes and edges are
+  /// unchanged, so camera, selection and focus survive index updates.
+  void updateScene(GraphScene next) {
+    assert(next.nodes.length == _scene.nodes.length, 'same structure only');
+    _scene = next;
+    final f = _focusedLine;
+    if (f != null && f >= next.lines.length) _focusedLine = null;
+    notifyListeners();
+  }
+
   final GraphCamera camera;
 
   int? _selected;

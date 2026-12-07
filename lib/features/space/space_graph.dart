@@ -19,7 +19,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Graph data of a Space, live from the index.
 final StreamProviderFamily<GraphData?, String> spaceGraphProvider =
-    StreamProvider.family<GraphData?, String>((ref, path) async* {
+    StreamProvider.autoDispose.family<GraphData?, String>((ref, path) async* {
+      keepAliveFor(ref);
       final service = await ref.watch(vaultServiceProvider.future);
       yield* service.queries.watchGraph(path);
     });
@@ -153,16 +154,9 @@ class SpaceGraphState extends ConsumerState<SpaceGraph> {
     final scene = buildScene(data);
     final old = _controller;
     if (old != null && structure == _structure) {
-      // Same nodes and edges: keep the engine and camera, restyle.
-      final selected = old.selected;
-      final focused = old.focusedLine;
-      final next =
-          GraphController(scene: scene, engine: old.engine, camera: old.camera)
-            ..selected = selected
-            ..focusedLine = focused != null && focused < scene.lines.length
-                ? focused
-                : null;
-      _swap(next, data, disposeEngine: false);
+      // Same nodes and edges: restyle the live controller in place.
+      old.updateScene(scene);
+      setState(() => _data = data);
       return;
     }
     final generation = ++_generation;

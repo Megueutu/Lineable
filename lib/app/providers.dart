@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift_flutter/drift_flutter.dart';
@@ -28,6 +29,17 @@ final vaultServiceProvider = FutureProvider<VaultService>((ref) async {
   return service;
 });
 
+/// Keeps an auto-disposed provider alive for [duration] after its last
+/// listener leaves, so going back to a screen is instant (`tech.md` §4).
+void keepAliveFor(Ref ref, [Duration duration = const Duration(seconds: 30)]) {
+  final link = ref.keepAlive();
+  Timer? timer;
+  ref
+    ..onCancel(() => timer = Timer(duration, link.close))
+    ..onResume(() => timer?.cancel())
+    ..onDispose(() => timer?.cancel());
+}
+
 Stream<T> _fromQueries<T>(
   Ref ref,
   Stream<T> Function(IndexQueries queries) select,
@@ -51,7 +63,7 @@ enum NoteFilter {
 }
 
 final StreamProviderFamily<List<NoteSummary>, NoteFilter> homeNotesProvider =
-    StreamProvider.family<List<NoteSummary>, NoteFilter>(
+    StreamProvider.autoDispose.family<List<NoteSummary>, NoteFilter>(
       (ref, filter) => _fromQueries(
         ref,
         (q) => switch (filter) {
@@ -64,7 +76,10 @@ final StreamProviderFamily<List<NoteSummary>, NoteFilter> homeNotesProvider =
 
 /// Full-text search; an empty query yields no results.
 final FutureProviderFamily<List<NoteSummary>, String> searchProvider =
-    FutureProvider.family<List<NoteSummary>, String>((ref, query) async {
+    FutureProvider.autoDispose.family<List<NoteSummary>, String>((
+      ref,
+      query,
+    ) async {
       if (query.trim().isEmpty) return const [];
       final service = await ref.watch(vaultServiceProvider.future);
       return await service.queries.search(query);
@@ -73,30 +88,34 @@ final FutureProviderFamily<List<NoteSummary>, String> searchProvider =
 /// Notes linked from and to the note at a path (`relation` is the edge label
 /// or `menciona` / `backlink`).
 final StreamProviderFamily<List<({NoteSummary note, String relation})>, String>
-connectionsProvider =
-    StreamProvider.family<List<({NoteSummary note, String relation})>, String>(
+connectionsProvider = StreamProvider.autoDispose
+    .family<List<({NoteSummary note, String relation})>, String>(
       (ref, path) => _fromQueries(ref, (q) => q.watchConnections(path)),
     );
 
 /// Theme of a folder merged with its ancestors.
 final StreamProviderFamily<SpaceTheme, String> effectiveThemeProvider =
-    StreamProvider.family<SpaceTheme, String>(
+    StreamProvider.autoDispose.family<SpaceTheme, String>(
       (ref, path) => _fromQueries(ref, (q) => q.watchEffectiveTheme(path)),
     );
 
-final StreamProviderFamily<FolderMeta?, String> folderProvider =
-    StreamProvider.family<FolderMeta?, String>(
+final StreamProviderFamily<FolderMeta?, String> folderProvider = StreamProvider
+    .autoDispose
+    .family<FolderMeta?, String>(
       (ref, path) => _fromQueries(ref, (q) => q.watchFolder(path)),
     );
 
 final StreamProviderFamily<List<FolderChild>, String> childrenProvider =
-    StreamProvider.family<List<FolderChild>, String>(
+    StreamProvider.autoDispose.family<List<FolderChild>, String>(
       (ref, path) => _fromQueries(ref, (q) => q.watchChildren(path)),
     );
 
 /// Titles of a folder and its ancestors, root first: `[(path, title)]`.
 final FutureProviderFamily<List<(String, String)>, String> breadcrumbProvider =
-    FutureProvider.family<List<(String, String)>, String>((ref, path) async {
+    FutureProvider.autoDispose.family<List<(String, String)>, String>((
+      ref,
+      path,
+    ) async {
       final service = await ref.watch(vaultServiceProvider.future);
       final out = <(String, String)>[];
       var prefix = '';

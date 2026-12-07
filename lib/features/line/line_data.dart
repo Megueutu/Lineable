@@ -9,8 +9,10 @@ typedef LineTimeline = ({LineDef def, List<NoteSummary> notes});
 
 /// Live Line (by `.line.md` path): definition + resolved notes. Null when
 /// the file is gone.
-final StreamProviderFamily<LineTimeline?, String> lineProvider =
-    StreamProvider.family<LineTimeline?, String>((ref, path) async* {
+final StreamProviderFamily<LineTimeline?, String> lineProvider = StreamProvider
+    .autoDispose
+    .family<LineTimeline?, String>((ref, path) async* {
+      keepAliveFor(ref);
       final service = await ref.watch(vaultServiceProvider.future);
       yield* service.queries.watchChanges().asyncMap((_) async {
         if (!await service.storage.exists(path)) return null;
