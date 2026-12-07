@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -8,6 +9,10 @@ import 'package:lineable/app/app.dart';
 import 'package:lineable/app/providers.dart';
 import 'package:lineable/data/vault/memory_vault_storage.dart';
 import 'package:lineable/data/vault_service.dart';
+import 'package:lineable/domain/models.dart';
+import 'package:lineable/features/graph/layout_engine.dart';
+import 'package:lineable/features/space/space_graph.dart';
+import 'package:lineable/features/space/space_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A vault in a temp directory with an in-memory index, for tests that
@@ -35,6 +40,19 @@ Future<VaultService> openMemoryVault() async {
   );
 }
 
+/// Layout engines on the test isolate (fake async cannot drive isolates).
+Future<LayoutEngine> localEngines({
+  required int nodeCount,
+  required Int32List edges,
+  required GraphLayout layout,
+  Float32List? warm,
+}) async => LocalLayoutEngine(
+  nodeCount: nodeCount,
+  edges: edges,
+  layout: layout,
+  warm: warm,
+);
+
 /// Pumps the app on top of [service] and settles.
 Future<void> pumpApp(WidgetTester tester, VaultService service) async {
   tester.view.physicalSize = const Size(1170, 2532);
@@ -42,7 +60,11 @@ Future<void> pumpApp(WidgetTester tester, VaultService service) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [vaultServiceProvider.overrideWith((ref) => service)],
+      overrides: [
+        vaultServiceProvider.overrideWith((ref) => service),
+        spacePreviewsProvider.overrideWith((ref) => null),
+        engineFactoryProvider.overrideWithValue(localEngines),
+      ],
       child: const LineableApp(),
     ),
   );

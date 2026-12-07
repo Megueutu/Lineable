@@ -7,6 +7,8 @@ import 'package:lineable/design/theme.dart';
 import 'package:lineable/design/tokens.dart';
 import 'package:lineable/domain/models.dart';
 import 'package:lineable/features/common/space_theme_scope.dart';
+import 'package:lineable/features/graph/graph_view.dart';
+import 'package:lineable/features/space/space_graph.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_vault.dart';
@@ -89,9 +91,12 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('space list view shows children and line chips', (tester) async {
+  testWidgets('space opens as a graph and lists children', (tester) async {
     await pumpApp(tester, service);
     await tester.tap(find.text('Viagem').first);
+    await pumpFor(tester);
+    expect(find.byType(GraphView), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Lista'));
     await pumpFor(tester);
     expect(find.text('China'), findsOneWidget);
     expect(find.text('Referências'), findsOneWidget);
@@ -101,6 +106,25 @@ void main() {
     await tester.tap(find.text('Referências'));
     await pumpFor(tester);
     expect(find.text('Pasta vazia'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('canvas connections reach the graph live', (tester) async {
+    await pumpApp(tester, service);
+    await tester.tap(find.text('Viagem').first);
+    await pumpFor(tester);
+    final state = tester.state<SpaceGraphState>(find.byType(SpaceGraph));
+    final before = state.controller!.scene.edges.length;
+
+    await service.repository.createNote(folder: 'viagem', title: 'Pequim');
+    await pumpFor(tester);
+    final roteiro = await service.queries.pathOfNote('roteiro');
+    await service.repository.connect(roteiro!, const LinkRef(to: 'pequim'));
+    await pumpFor(tester);
+
+    expect(state.controller!.scene.nodes.length, 4);
+    expect(state.controller!.scene.edges.length, before + 2);
+    expect(await service.storage.readText(roteiro), contains('pequim'));
     await unmount(tester);
   });
 
