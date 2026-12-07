@@ -75,11 +75,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - **Pronto quando**: os protótipos de Foco e Timeline estão reproduzidos e editar a ordem altera o `.line.md`.
 - _Feito_: chips com foco, anéis segmentados, trilhos coloridos, numeração no foco, cartão de foco, Timeline (Manual/Por data, Adicionar nota, Ver no grafo), anterior/próxima na nota, "Adicionar à line" no menu do node.
 
-## Fase 10 — Polimento e release ☐
+## Fase 10 — Polimento e release ◐
 - Estados vazios, onboarding com vault de exemplo, tema claro revisado, animações do `DESIGN.md` §7.
 - Passe de performance (DevTools), tamanho do APK, ícone e splash.
 - APK de release assinado.
 - **Pronto quando**: APK instalável, metas de performance cumpridas, checklist do MVP (`spec.md` §8) completo.
+- _Feito_: vault de exemplo, estados vazios, transições (240 ms), sheet e foco animados, ícone e splash escuro, assinatura via `key.properties`, APK de release compilando. _Pendente_: medir no Android real, revisar tema claro na tela, goldens, keystore de release (do usuário).
 
 ## Depois do MVP
 Sincronização, pasta do usuário (SAF), iOS (com Mac/CI), conexões entre níveis, formatos customizados, export/import zip, fontes sob demanda.
