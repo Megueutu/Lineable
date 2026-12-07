@@ -160,9 +160,9 @@ class IndexQueries implements VaultLookup {
         '''
         SELECT f.path, f.title, f.icon, f.extra, f.mtime,
           (SELECT COUNT(*) FROM entries n WHERE n.kind = 'note'
-             AND (n.folder = f.path OR n.folder LIKE f.path || '/%')) AS note_count,
+             AND (n.folder = f.path OR substr(n.folder, 1, length(f.path) + 1) = f.path || '/')) AS note_count,
           (SELECT MAX(n.mtime) FROM entries n
-             WHERE n.folder = f.path OR n.folder LIKE f.path || '/%') AS last_mtime,
+             WHERE n.folder = f.path OR substr(n.folder, 1, length(f.path) + 1) = f.path || '/') AS last_mtime,
           (SELECT json_group_array(l.color) FROM entries l
              WHERE l.kind = 'line' AND l.folder = f.path) AS line_colors
         FROM entries f
@@ -627,9 +627,11 @@ class IndexQueries implements VaultLookup {
 
     final where = <String>[
       "e.kind = 'note'",
-      "(e.folder = ? OR e.folder LIKE ? || '/%')",
+      // Prefix test without LIKE ('_' and case folding match siblings).
+      "(e.folder = ? OR substr(e.folder, 1, length(?) + 1) = ? || '/')",
     ];
     final variables = <Variable<Object>>[
+      Variable(def.folder),
       Variable(def.folder),
       Variable(def.folder),
     ];

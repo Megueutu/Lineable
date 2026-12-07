@@ -15,15 +15,21 @@ class IndexStats {
     required this.scanned,
     required this.updated,
     required this.removed,
+    this.skipped = const [],
   });
 
   final int scanned;
   final int updated;
   final int removed;
 
+  /// Files that could not be read (bad encoding, permissions). They are
+  /// left out of the index instead of failing the whole sync.
+  final List<String> skipped;
+
   @override
   String toString() =>
-      'IndexStats(scanned: $scanned, updated: $updated, removed: $removed)';
+      'IndexStats(scanned: $scanned, updated: $updated, removed: $removed, '
+      'skipped: ${skipped.length})';
 }
 
 /// A file read from disk, waiting to be parsed.
@@ -131,6 +137,16 @@ class Indexer implements VaultChangeListener {
       }
     }
 
+    final skipped = <String>[];
+    Future<String?> read(String path) async {
+      try {
+        return await storage.readText(path);
+      } on Exception {
+        skipped.add(path);
+        return null;
+      }
+    }
+
     for (var i = 0; i < pending.length; i += _batch) {
       final slice = pending.sublist(i, (i + _batch).clamp(0, pending.length));
       final raws = <_RawFile>[];
@@ -138,15 +154,15 @@ class Indexer implements VaultChangeListener {
         if (p.folder != null) {
           final metaPath = '${p.folder}/$metaFileName';
           final content = metaStats.containsKey(p.folder)
-              ? await storage.readText(metaPath)
+              ? await read(metaPath) ?? ''
               : '';
           raws.add(
             _RawFile(metaPath, content, p.mtime, p.size, folderPath: p.folder),
           );
         } else {
-          raws.add(
-            _RawFile(p.path, await storage.readText(p.path), p.mtime, p.size),
-          );
+          final content = await read(p.path);
+          if (content == null) continue;
+          raws.add(_RawFile(p.path, content, p.mtime, p.size));
         }
       }
       final parsed = await _parseInIsolate(raws);
@@ -172,6 +188,7 @@ class Indexer implements VaultChangeListener {
       scanned: present.length,
       updated: pending.length,
       removed: removed.length,
+      skipped: skipped,
     );
   }
 
@@ -235,9 +252,16 @@ class Indexer implements VaultChangeListener {
   Future<void> removePath(String path) async {
     final normalized = normalizeVaultPath(path);
     await db.transaction(() async {
-      final below = await (db.select(
-        db.entries,
-      )..where((e) => e.path.like('$normalized/%'))).get();
+      final below =
+          await (db.select(
+                db.entries,
+                // Exact prefix: LIKE would treat '_' as a wildcard.
+              )..where(
+                (e) => e.path
+                    .substr(1, normalized.length + 1)
+                    .equals('$normalized/'),
+              ))
+              .get();
       for (final row in below) {
         await _deleteRows(row.path);
       }
