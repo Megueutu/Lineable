@@ -48,6 +48,10 @@ class MarkdownEditingController extends TextEditingController {
 
   static const _maxCache = 4000;
 
+  /// Above this many characters the note is shown unstyled: re-splitting a
+  /// huge text on every keystroke would make typing lag.
+  static const plainThreshold = 200000;
+
   static final _heading = RegExp(r'^(#{1,6})(\s+)(.*)$');
   static final _quote = RegExp(r'^(\s*>\s?)(.*)$');
   static final _task = RegExp(r'^(\s*[-*+]\s+\[[ xX]\]\s+)(.*)$');
@@ -70,7 +74,16 @@ class MarkdownEditingController extends TextEditingController {
   }) {
     final palette = _palette;
     final base = style ?? const TextStyle();
-    if (palette == null) return TextSpan(style: base, text: text);
+    if (palette == null || text.length > plainThreshold) {
+      return super.buildTextSpan(
+        context: context,
+        withComposing: withComposing,
+        style: base,
+      );
+    }
+    final composing = value.composing;
+    final hasComposing =
+        withComposing && composing.isValid && !composing.isCollapsed;
     if (base != _base) {
       _base = base;
       _cache.clear();
@@ -78,10 +91,20 @@ class MarkdownEditingController extends TextEditingController {
     final lines = text.split('\n');
     final children = <InlineSpan>[];
     var inFence = false;
+    var offset = 0;
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
+      final start = offset;
+      offset += line.length + 1;
       final fence = line.trimLeft().startsWith('```');
-      if (fence || inFence) {
+      if (hasComposing &&
+          composing.start >= start &&
+          composing.end <= start + line.length) {
+        // The line being composed by the IME is drawn plain with the
+        // underline, so the keyboard's pending word stays visible.
+        children.add(_composingLine(line, composing, start, base));
+        if (fence) inFence = !inFence;
+      } else if (fence || inFence) {
         children.add(_codeLine(line, palette, base));
         if (fence) inFence = !inFence;
       } else {
@@ -89,9 +112,27 @@ class MarkdownEditingController extends TextEditingController {
       }
       if (i < lines.length - 1) children.add(const TextSpan(text: '\n'));
     }
-    // The IME composing underline is skipped on purpose: re-splitting spans
-    // around the composing range would defeat the per-line cache.
     return TextSpan(style: base, children: children);
+  }
+
+  TextSpan _composingLine(
+    String line,
+    TextRange composing,
+    int lineStart,
+    TextStyle base,
+  ) {
+    final a = composing.start - lineStart;
+    final b = composing.end - lineStart;
+    return TextSpan(
+      children: [
+        TextSpan(text: line.substring(0, a)),
+        TextSpan(
+          text: line.substring(a, b),
+          style: const TextStyle(decoration: TextDecoration.underline),
+        ),
+        TextSpan(text: line.substring(b)),
+      ],
+    );
   }
 
   /// Sets the palette. Call from the owning widget's `build` before the
@@ -336,7 +377,10 @@ class MarkdownEditingController extends TextEditingController {
   String? get wikiQuery {
     final sel = selection;
     if (!sel.isValid || !sel.isCollapsed) return null;
-    final before = text.substring(0, sel.start);
+    // Only look a short way back: a query is at most 60 characters, so
+    // scanning the whole note on every keystroke is wasted work.
+    final from = sel.start > 64 ? sel.start - 64 : 0;
+    final before = text.substring(from, sel.start);
     final open = before.lastIndexOf('[[');
     if (open < 0) return null;
     final query = before.substring(open + 2);
