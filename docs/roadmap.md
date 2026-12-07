@@ -81,11 +81,12 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - Passe de performance (DevTools), tamanho do APK, ícone e splash.
 - APK de release assinado.
 - **Pronto quando**: APK instalável, metas de performance cumpridas, checklist do MVP (`spec.md` §8) completo.
-- _Feito_: vault de exemplo, estados vazios, transições (240 ms), sheet e foco animados, ícone e splash escuro, assinatura via `key.properties`, APK de release compilando. _Pendente_: medir no Android real, revisar tema claro na tela, goldens, keystore de release (do usuário).
+- _Feito_: vault de exemplo, estados vazios, transições (240 ms), sheet e foco animados, ícone e splash escuro, assinatura via `key.properties`, APK de release compilando. Tema claro conferido em renderização (`tool/render_screens_test.dart`, sombras suavizadas). _Pendente_: medir no Android real, keystore de release (do usuário).
 
 ## Depois do MVP
 Sincronização, pasta do usuário (SAF), iOS (com Mac/CI), conexões entre níveis, formatos customizados, export/import zip, fontes sob demanda.
 
 ## Revisão (dez/2026)
 Revisão estruturada por subagente (mapa, 5 dimensões, auto-grill, plano). Aplicado: escrita serializada por arquivo, notas com YAML inválido editadas e salvas como texto (com aviso), erro de salvamento visível com "Tentar de novo", exclusão sem reaparecer, ações com aviso de falha, sync tolerante a arquivos ilegíveis, prefixos de pasta sem `LIKE`, controlador do grafo preservado ao reestilizar (câmera não pula), providers `autoDispose` com keepAlive de 30 s, benchmarks marcados e fora do CI.
-Próximos (da revisão): FTS por rowid; invalidação do grafo por Espaço; índice abrindo sem bloquear (sync em segundo plano); extrair ações (`NoteActions`/`SpaceActions`) e quebrar telas grandes; fixar/excluir pelo app com lixeira `.trash/` e desfazer; `BackdropGroup`; guarda para notas > 200 KB e sublinhado do IME; semântica dos nodes para TalkBack e alvos de 44 px.
+Segunda leva (também aplicada): FTS por rowid; atualização do grafo e das Lines só quando o que mostram muda; índice abrindo sem bloquear (sync em segundo plano, aviso "Indexando…", arquivos ignorados em Ajustes); lixeira `.trash/` com "Desfazer" para notas e espaços, "Esvaziar lixeira" em Ajustes; fixar/desafixar pelo menu; editor sem estilo acima de 200 KB, sublinhado do IME, autocomplete `[[` olhando só 64 caracteres; nodes do grafo acessíveis ao TalkBack (alvo de 44 px); um só desfoque compartilhado (`BackdropGroup`); `NodeActions` e painéis da nota em arquivos próprios; testes do autosave em tempo simulado.
+Restante: validar tudo num Android real (performance, TalkBack, IME com teclado de verdade).
