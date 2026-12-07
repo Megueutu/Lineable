@@ -465,13 +465,64 @@ class IndexQueries implements VaultLookup {
 
   // ------------------------------------------------------------- graph
 
-  Stream<GraphData?> watchGraph(String spacePath) => db
+  /// Graph of a Space, recomputed only when something it shows changes:
+  /// the Space itself, entries in its subtree (notes, folders, Lines, auto
+  /// Line candidates) and notes its edges point to. Writes elsewhere in the
+  /// vault do not rebuild it (`tech.md` §3).
+  Stream<GraphData?> watchGraph(String spacePath) =>
+      _scopeVersion(spacePath).asyncMap((_) => graph(spacePath));
+
+  /// Cheap fingerprint of everything a Space view depends on.
+  Stream<String> _scopeVersion(String spacePath) => db
       .customSelect(
-        'SELECT MAX(mtime) AS m, COUNT(*) AS c FROM entries',
+        '''
+        SELECT
+          (SELECT IFNULL(MAX(mtime), 0) || ':' || COUNT(*) FROM entries
+             WHERE path = ?1 OR folder = ?1
+                OR substr(folder, 1, length(?1) + 1) = ?1 || '/') AS own,
+          (SELECT COUNT(*) FROM edges x JOIN entries s ON s.path = x.from_path
+             WHERE s.folder = ?1) AS edges,
+          (SELECT IFNULL(MAX(t.mtime), 0) FROM edges x
+             JOIN entries s ON s.path = x.from_path
+             JOIN entries t ON t.entry_id = x.to_id AND t.kind = 'note'
+             WHERE s.folder = ?1) AS targets
+        ''',
+        variables: [Variable(spacePath)],
         readsFrom: {db.entries, db.edges, db.lineItems},
       )
       .watch()
-      .asyncMap((_) => graph(spacePath));
+      .map((rows) {
+        final r = rows.single;
+        return '${r.read<String>('own')}|${r.read<int>('edges')}|'
+            '${r.read<int>('targets')}';
+      })
+      .distinct();
+
+  /// Version of one Line: its file, every note in its Space subtree (auto
+  /// Lines can gain or lose members anywhere below) and its manual members
+  /// wherever they live.
+  Stream<String> watchLineVersion(String linePath, String folder) => db
+      .customSelect(
+        '''
+        SELECT
+          (SELECT IFNULL(MAX(mtime), 0) FROM entries WHERE path = ?1) AS line,
+          (SELECT IFNULL(MAX(mtime), 0) || ':' || COUNT(*) FROM entries
+             WHERE kind = 'note' AND (folder = ?2
+                OR substr(folder, 1, length(?2) + 1) = ?2 || '/')) AS notes,
+          (SELECT IFNULL(MAX(e.mtime), 0) FROM line_items li
+             JOIN entries e ON e.entry_id = li.note_id
+             WHERE li.line_path = ?1) AS members
+        ''',
+        variables: [Variable(linePath), Variable(folder)],
+        readsFrom: {db.entries, db.lineItems},
+      )
+      .watch()
+      .map((rows) {
+        final r = rows.single;
+        return '${r.read<int>('line')}|${r.read<String>('notes')}|'
+            '${r.read<int>('members')}';
+      })
+      .distinct();
 
   /// Nodes (local notes, child folders, external references), edges between
   /// them and the Space's Lines.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lineable/app/providers.dart';
 import 'package:lineable/data/index/index_queries.dart';
+import 'package:lineable/domain/codecs.dart';
 import 'package:lineable/domain/models.dart';
 
 /// A Line with its notes in order.
@@ -14,7 +15,11 @@ final StreamProviderFamily<LineTimeline?, String> lineProvider = StreamProvider
     .family<LineTimeline?, String>((ref, path) async* {
       keepAliveFor(ref);
       final service = await ref.watch(vaultServiceProvider.future);
-      yield* service.queries.watchChanges().asyncMap((_) async {
+      // Manual Lines reference notes anywhere; the Line's own folder bounds
+      // auto Lines. Both are covered by the version stream below.
+      yield* service.queries.watchLineVersion(path, folderOf(path)).asyncMap((
+        _,
+      ) async {
         if (!await service.storage.exists(path)) return null;
         final def = await service.repository.readLine(path);
         final ids = await service.queries.lineNodeIds(def);

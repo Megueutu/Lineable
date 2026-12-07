@@ -134,4 +134,27 @@ void main() {
     expect(await service.queries.search('lanterna'), isEmpty);
     await service.close();
   });
+
+  test('a Space graph ignores writes in other Spaces', () async {
+    final storage = MemoryVaultStorage();
+    final service = await open(storage);
+    final repo = service.repository;
+    final a = await repo.createSpace('A');
+    final b = await repo.createSpace('B');
+    await repo.createNote(folder: a, title: 'Um');
+    var emissions = 0;
+    final sub = service.queries.watchGraph(a).listen((_) => emissions++);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final initial = emissions;
+
+    await repo.createNote(folder: b, title: 'Outro');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(emissions, initial, reason: 'write in B');
+
+    await repo.createNote(folder: a, title: 'Dois');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(emissions, initial + 1, reason: 'write in A');
+    await sub.cancel();
+    await service.close();
+  });
 }
