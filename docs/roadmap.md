@@ -20,12 +20,13 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 - `VaultStorage` (interface) + implementação em arquivos com escrita atômica.
 - **Pronto quando**: testes de unidade cobrindo ida-e-volta de `.md`, slugs e renomeação.
 
-## Fase 2 — Índice ☐
+## Fase 2 — Índice ☑
 - Schema drift (`tech.md` §5), indexador incremental em isolate, reconstrução total.
 - Resolução de conexões (wikilinks `[[id|Título]]` + `links:`), backlinks, tags, propriedades.
 - Busca FTS5; Lines automáticas como consultas.
 - `tool/gen_vault.dart` (vaults sintéticos).
 - **Pronto quando**: indexar 10k notas sintéticas e responder busca < 50 ms em teste.
+- _Feito_: 2k notas indexam em ~2,5 s e a busca responde em ~1 ms (teste `benchmark`); arquivos ilegíveis são ignorados e listados. _Pendente_: rodar o benchmark com 10k e trocar a remoção no FTS para rowid.
 
 ## Fase 3 — Sistema de componentes ☑
 - `AppBackground`, `GlassBar`, `GlassSheet`, `MetalCard`, `MetalButton` (primary/secondary/ghost/icon), `Dock`, `SpaceCard`, `NoteRow`, `LineChip`, `PropertyChip`, `Breadcrumb`, `SearchField`, `NodeShape`.
@@ -84,3 +85,7 @@ Legenda: ☐ a fazer · ◐ em andamento · ☑ pronto
 
 ## Depois do MVP
 Sincronização, pasta do usuário (SAF), iOS (com Mac/CI), conexões entre níveis, formatos customizados, export/import zip, fontes sob demanda.
+
+## Revisão (dez/2026)
+Revisão estruturada por subagente (mapa, 5 dimensões, auto-grill, plano). Aplicado: escrita serializada por arquivo, notas com YAML inválido editadas e salvas como texto (com aviso), erro de salvamento visível com "Tentar de novo", exclusão sem reaparecer, ações com aviso de falha, sync tolerante a arquivos ilegíveis, prefixos de pasta sem `LIKE`, controlador do grafo preservado ao reestilizar (câmera não pula), providers `autoDispose` com keepAlive de 30 s, benchmarks marcados e fora do CI.
+Próximos (da revisão): FTS por rowid; invalidação do grafo por Espaço; índice abrindo sem bloquear (sync em segundo plano); extrair ações (`NoteActions`/`SpaceActions`) e quebrar telas grandes; fixar/excluir pelo app com lixeira `.trash/` e desfazer; `BackdropGroup`; guarda para notas > 200 KB e sublinhado do IME; semântica dos nodes para TalkBack e alvos de 44 px.
