@@ -128,6 +128,28 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('restyling a node keeps the camera and controller', (
+    tester,
+  ) async {
+    await pumpApp(tester, service);
+    await tester.tap(find.text('Viagem').first);
+    await pumpFor(tester);
+    final state = tester.state<SpaceGraphState>(find.byType(SpaceGraph));
+    final controller = state.controller!;
+    controller.camera.set(const Offset(123, 45), 1.7);
+
+    final roteiro = await service.queries.pathOfNote('roteiro');
+    await service.repository.updateNote(roteiro!, set: {'color': '#E5484D'});
+    await pumpFor(tester);
+
+    expect(state.controller, same(controller));
+    expect(controller.camera.offset, const Offset(123, 45));
+    expect(controller.camera.scale, 1.7);
+    final i = controller.scene.indexOf['roteiro']!;
+    expect(controller.scene.nodes[i].color, const Color(0xFFE5484D));
+    await unmount(tester);
+  });
+
   test('routes encode folder paths', () {
     expect(Routes.space('viagem/china'), '/space/viagem%2Fchina');
   });
