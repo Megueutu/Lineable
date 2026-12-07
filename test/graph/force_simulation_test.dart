@@ -83,5 +83,5 @@ void main() {
       '2k tick: ${(tick.elapsedMicroseconds / 30 / 1000).toStringAsFixed(2)} ms',
     );
     expect(settle.elapsedMilliseconds, lessThan(3000));
-  });
+  }, tags: 'benchmark');
 }

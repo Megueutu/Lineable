@@ -1,0 +1,4 @@
+# Timing-sensitive tests: run locally (`flutter test`), skipped in CI
+# (`--exclude-tags benchmark`) where shared runners make timings noisy.
+tags:
+  benchmark:

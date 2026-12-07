@@ -99,5 +99,5 @@ code block **not bold**
       'warm ${warm.elapsedMilliseconds} ms',
     );
     expect(warm.elapsedMilliseconds, lessThan(16));
-  });
+  }, tags: 'benchmark');
 }

@@ -146,5 +146,5 @@ void main() {
       c.dispose();
       engine.dispose();
     }
-  });
+  }, tags: 'benchmark');
 }

@@ -170,5 +170,5 @@ void main() {
     print(
       'index 2k: ${indexWatch.elapsedMilliseconds} ms, search: ${searchWatch.elapsedMicroseconds} µs',
     );
-  });
+  }, tags: 'benchmark');
 }
