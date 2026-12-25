@@ -141,3 +141,17 @@ Trocar de tela passa de um para dois toques. Em troca, o grafo e a lista ganham 
 
 **Qual aba Notas fica no fluxo?**
 Folhas, porque a referência do Samsung Notes foi reforçada. As outras seguem em Sugestões.
+
+## Rodada 9: grids de volta e tentativas em Ajustes
+
+**Por que Folhas saiu do fluxo?**
+Copiava o Samsung Notes e jogava fora os banners. O pedido era ser limpo como ele, não igual a ele.
+
+**Como ser limpo e ainda ter grid?**
+Só imagem e nome. Status e data aparecem em "Mostrar detalhes".
+
+**O que torna a grid do Lineable própria?**
+Ela mostra a rede de notas. No Mosaico, o tamanho vem do número de ligações. Nota sem banner recebe um relevo desenhado a partir das ligações dela. Na Trilha, a Line passa por trás das notas como um cordão. Em Pilhas, cada espaço é uma pilha de banners.
+
+**Como ver as tentativas no celular?**
+Ajustes, primeira linha, "Tentativas". A barra do topo só aparece em tela de computador.
