@@ -102,3 +102,20 @@ O protótipo simula a barra de três botões e a de gestos. Tudo que fica embaix
 
 **Tablet?**
 Acima de 720 px o painel vira coluna lateral e o grafo continua ao lado.
+
+## Rodada 7: aba Notas enxuta
+
+**Por que a aba Notas confunde?**
+Ela mostra imagem, status, filtros e três botões ao mesmo tempo. A referência passa a ser o Samsung Notes: título, data e começo do texto.
+
+**Para onde vai o resto?**
+Imagem, propriedades e ligações aparecem ao expandir uma nota, ou todas de uma vez em "Mostrar imagens e detalhes". O filtro por espaço fica no próprio título. Selecionar e agrupar ficam em um menu só.
+
+**Qual formato?**
+Quatro tentativas em Sugestões: Folhas, Linhas, Pastas e Páginas. A recomendada é Folhas, a mais próxima da referência.
+
+**O que representa um espaço?**
+Não a miniatura do grafo, que em tamanho pequeno fica igual em todos. Tentativas: Capa, Colagem e Emblema.
+
+**Cantos?**
+Painéis com 36 px, botões e campos em formato de pílula.
