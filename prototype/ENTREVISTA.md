@@ -155,3 +155,35 @@ Ela mostra a rede de notas. No Mosaico, o tamanho vem do número de ligações. 
 
 **Como ver as tentativas no celular?**
 Ajustes, primeira linha, "Tentativas". A barra do topo só aparece em tela de computador.
+
+## Rodada 10: cartões sob medida, busca e início nas Notas
+
+**O que abre primeiro?**
+As Notas, no Mosaico. O grafo fica a dois toques, no botão de opções. Voltar e a tecla de início levam para as Notas.
+
+**Se ninguém escolher nada, o que acontece?**
+O layout decide: notas com mais ligações ficam maiores. A descrição aparece quando o cartão tem espaço.
+
+**E quando uma nota impõe o tamanho?**
+A grade tem 6 colunas. Larguras: inteira, 2/3, 1/2 e 1/3. Alturas: baixa, média e alta. O imposto nunca muda.
+
+**E se dois tamanhos impostos não couberem lado a lado?**
+As automáticas próximas mudam de tamanho para fechar a faixa. Se não houver nenhuma, sobra um vazio, porque respeitar a escolha vale mais que preencher.
+
+**A ordem muda?**
+Um pouco. O encaixe pode puxar uma nota de até 16 posições adiante. Sem isso haveria buracos.
+
+**O que cada cartão pode mostrar?**
+Título, descrição, última edição e status, cada um com sua chave. A aparência é Banner, Página (texto) ou Só banner.
+
+**Preciso fazer uma por uma?**
+Não. Selecionando várias, "Cartão" muda todas juntas. "Voltar ao automático" desfaz.
+
+**Onde isso fica salvo no app?**
+No frontmatter do arquivo .md, em `description` e `card`. Assim vai junto com a nota.
+
+**O que havia de errado na busca?**
+Era genérica: campo no topo, longe do polegar, e uma lista. Não usava nem os banners nem as ligações.
+
+**Quais tentativas?**
+Peneira: todas as notas à vista, e digitar faz crescer o que combina. Mapa: a busca acende o grafo. Frase: monta-se uma frase tocando nas partes. Direta: só o campo e texto. Recomendada: Peneira, por usar os banners e por funcionar sem saber o nome exato.

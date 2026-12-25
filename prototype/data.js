@@ -117,5 +117,10 @@ O passe está explicado no [[guia-trens|Guia de trens]].` }),
     { id: 'noites', name: 'Noites', type: 'number' },
     { id: 'nota', name: 'Avaliação', type: 'rating' },
   ];
+  const desc = {
+    toquio: 'Seis noites, com base em Asakusa', quioto: 'Templos cedo, jardins à tarde', ramen: 'Cinco casas, da mais leve à mais forte', fuji: 'Sentar do lado direito', mala: 'Inverno seco, uma mala média',
+    orcamento: 'Tudo em reais, sem as passagens', xangai: 'O Bund à noite', pequim: 'Muralha e centro antigo', 'ano-novo': 'Cidade cheia, reservar antes', grafos: 'Vértices, arestas e o que a forma diz', pao: 'Dezoito horas na geladeira', mar: 'Hemingway', duna: 'Frank Herbert', tipografia: 'Peso, tamanho e espaço',
+  };
+  notes.forEach(x => { x.desc = desc[x.id] || ''; });
   return { folders, notes, lines, props };
 };
