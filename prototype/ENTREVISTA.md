@@ -1,0 +1,104 @@
+# Autoentrevista da interface
+
+Método: [grill-me](https://github.com/mattpocock/skills) do Matt Pocock. A skill pede para entrevistar a pessoa em rodadas. A pedido, as respostas foram dadas aqui mesmo, usando os apontamentos, a `docs/spec.md` e o código atual. Vale como decisão até você dizer o contrário.
+
+## Rodada 1: o que o app é
+
+**O que diferencia o Lineable de um app de notas comum?**
+O grafo. Então ele não pode ser uma visualização alternativa. O app abre dentro do grafo, criar e ligar notas acontece nele, e a nota sobe por cima dele sem tirar você do lugar.
+
+**A tela inicial some?**
+Some como lista de cartões. O app abre no último espaço usado. Trocar de espaço fica no nome do espaço, no topo. As outras ideias de abertura ficam em Sugestões.
+
+**O que do visual atual fica?**
+O metal, mas como material de objetos: aro dos nodes, botão principal. Sai de todo texto. O vidro sai também: superfícies são sólidas e encostam na borda.
+
+## Rodada 2: consequências para o grafo
+
+**Por que o grafo parece mal feito hoje?**
+No código, todo node é um círculo de 9 px com contorno de 1,6 px, e o fundo é uma cor lisa. Nada diz o que é cada nota.
+
+**O que um node mostra?**
+A imagem do banner dentro de um aro de metal. Sem banner, um disco de grafite com o ícone. Pasta é uma pilha de placas. Sub-espaço é um disco maior com uma miniatura do grafo de dentro. Quanto mais ligações, maior.
+
+**O que entra no fundo?**
+Um relevo gerado pelas próprias notas: onde há mais notas ligadas o terreno sobe, e as curvas de nível aparecem. É a assinatura visual do app e muda sozinho quando o grafo muda.
+
+**O que acontece ao tocar?**
+O painel sobe com o conteúdo, para nota, pasta e sub-espaço. Sem botão "Abrir". Puxar para cima abre em tela cheia, puxar para baixo fecha.
+
+**E para ligar duas notas no grafo?**
+Segurar um node e arrastar até o outro. Segurar e soltar abre o menu.
+
+## Rodada 3: a nota
+
+**Ler e editar são a mesma tela?**
+Não. Abre em leitura. Um seletor Ler / Editar fica sempre visível no topo.
+
+**O Markdown aparece interpretado ou não?**
+Interpretado por padrão, inclusive na edição: só o bloco tocado mostra os sinais. Um botão na barra de edição troca para o texto puro do arquivo.
+
+**Quantos modos de banner?**
+Quatro: fundido (o degradê atual), borda a borda (sem degradê), solto (descolado das bordas) e sem banner. A escolha é por nota, com um padrão em Ajustes.
+
+**E o cabeçalho flutuante?**
+Sai. Os controles ficam presos ao topo e ganham fundo sólido quando a página rola.
+
+**Como ficam as conexões?**
+Um grafo pequeno em volta da nota, e depois cartões com a imagem de cada uma e o motivo da ligação.
+
+## Rodada 4: organizar
+
+**Para que o banner serve fora da nota?**
+Para reconhecer: node, galeria, mosaico, lista, busca, seletor de ligação e a miniatura dentro do texto.
+
+**Quais visualizações?**
+Galeria, mosaico, lista e tabela. A tabela existe por causa das propriedades.
+
+**Como reutilizar propriedade?**
+"Adicionar propriedade" lista primeiro as que já existem, com tipo e quantidade de uso. Os valores já usados viram opções. Uma tela só para elas permite renomear, trocar tipo e editar opções em todas as notas.
+
+**E em lote?**
+Segurar uma nota, ou tocar em Selecionar, troca a barra inferior por ações: propriedade, ligar, mover, Line, lixeira.
+
+## Rodada 5: ícones
+
+**Emoji do sistema?**
+Não. Muda de aparelho para aparelho e foge do visual.
+
+**O que oferecer?**
+Quatro fontes em um seletor, todas no mesmo tamanho: ícones, emojis próprios, letras e recorte do banner. Sem ícone também é válido.
+
+**Quais bibliotecas?**
+
+| Opção | Licença | Situação |
+|---|---|---|
+| Phosphor (duotone) | MIT | Escolhida. `phosphoricons_flutter` 1.1.1, atualizado em out/2026 |
+| Fluent Emoji Flat, da Microsoft | MIT | Escolhida. SVG empacotado e desenhado com `flutter_svg` |
+| Noto Emoji | Apache 2.0 nos SVG | Reserva |
+| OpenMoji | CC BY-SA 4.0 | Descartada: obriga a compartilhar derivados na mesma licença |
+| Lucide (atual) | ISC | Sai: não tem versão preenchida nem duotone |
+
+No arquivo fica `icon: ph:compass` ou `icon: fluent:steaming-bowl`. Emoji antigo continua sendo lido.
+
+## Rodada 6: consistência
+
+**O que denuncia interface feita por IA, e o que muda aqui?**
+Conferido na skill [frontend-design](https://github.com/anthropics/skills) da Anthropic e no catálogo `pixelslop`.
+
+- Rótulo em maiúsculas acima de títulos: proibido.
+- Travessão e pontos separando metadados: proibido nos textos do app.
+- Texto com degradê: proibido.
+- Vidro em tudo: retirado.
+- Brilho neon em volta de elementos: retirado.
+- Cartão dentro de cartão e grade de cartões iguais: imagem sem moldura e texto embaixo.
+- Acessibilidade em destaque: vira uma linha em Ajustes, como nos outros apps.
+
+**Hierarquia de texto?**
+Montserrat em tudo. Título 700, seção 700, item 600, corpo 450, apoio 500.
+
+**Barra do Android?**
+O protótipo simula a barra de três botões e a de gestos. Tudo que fica embaixo respeita esse espaço. No Flutter: `SafeArea` no que é fixo e `MediaQuery.paddingOf` nas listas.
+
+**Tablet?**
+Acima de 720 px o painel vira coluna lateral e o grafo continua ao lado.

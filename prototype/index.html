@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lineable protótipo</title>
+<meta name="claude:search" content="Protótipo interativo do Lineable, app de notas em que o grafo é a tela principal. Dá para abrir notas em painel, ler e editar Markdown, ligar notas por imagem, editar propriedades em lote e comparar sugestões de interface. Visual grafite com metal, imagens de banner e relevo de curvas de nível.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav class="proto" aria-label="Protótipo">
+  <button data-p="fluxo">Fluxo principal</button>
+  <button data-p="sugestoes">Sugestões</button>
+  <button data-p="apontamentos">Apontamentos</button>
+  <select id="dev" aria-label="Tamanho da tela"><option value="412x892">412 × 892</option><option value="360x640">360 × 640</option><option value="834x1000">Tablet</option></select>
+</nav>
+<main class="stage"><div class="app" id="app">
+  <div class="screen" id="graph"></div>
+  <div class="screen page" id="page" hidden></div>
+  <div class="dock" id="dock"></div>
+  <div class="scrim" id="scrim"></div>
+  <div id="sheets"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="sbar" id="sbar" aria-hidden="true"></div>
+  <div class="nbar" id="nbar"></div>
+</div></main>
+<section class="notes" id="notes" hidden></section>
+<footer class="sug" id="sug" hidden></footer>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="md.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
