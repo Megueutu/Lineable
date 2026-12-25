@@ -119,3 +119,25 @@ Não a miniatura do grafo, que em tamanho pequeno fica igual em todos. Tentativa
 
 **Cantos?**
 Painéis com 36 px, botões e campos em formato de pílula.
+
+## Rodada 8: sem navbar e fontes em escala
+
+**O que substitui a navbar?**
+Um botão redondo no canto inferior direito, como no Samsung Notes. Ao tocar, sobem cinco bolas com nome ao lado: Criar, Grafo, Notas, Buscar e Ajustes. Criar fica mais perto do polegar. A bola da tela atual aparece preenchida.
+
+**O que se perde?**
+Trocar de tela passa de um para dois toques. Em troca, o grafo e a lista ganham a altura da barra.
+
+**Qual é a escala de fontes?**
+
+| Papel | Tamanho | Peso |
+|---|---|---|
+| Título de tela, em todas | 28 | 700 |
+| Seção e título de painel | 20 | 700 |
+| Nome de item | 16 | 600 |
+| Leitura | 16 | 500 |
+| Apoio: data, prévia, botão pequeno | 14 | 500 ou 600 |
+| Mínimo: título no grafo, relógio | 12 | 600 |
+
+**Qual aba Notas fica no fluxo?**
+Folhas, porque a referência do Samsung Notes foi reforçada. As outras seguem em Sugestões.
