@@ -219,3 +219,34 @@ No app, da própria página, guardados no aparelho para funcionar sem internet. 
 
 **Há tentativas?**
 Três desenhos do cartão: Nó, Etiqueta e Fio. Recomendado: Nó, porque repete o desenho do grafo.
+
+## Rodada 12: revisão de acabamento
+
+Etiqueta é o desenho escolhido para as ligações no texto. A lista de cuidados pedia uma entrevista antes; as respostas saíram do que já estava combinado.
+
+**Qual é o objetivo da tela e a ação principal?**
+Ler e escrever uma nota sem distração, e ir de uma nota a outra. Nas Notas, achar e abrir. Na busca, digitar.
+
+**Qual é a stack?**
+O app é Flutter. O protótipo é HTML puro, só para decidir. Por isso as regras são números, que valem igual nos dois.
+
+**Qual é o tom e a densidade?**
+Sério e enxuto. O banner e o grafo chamam atenção, o resto fica quieto. Sem vidro, sem sombra pesada, sem texto em caixa alta.
+
+**Quais problemas já apareceram?**
+Tela poluída, cantos pouco arredondados, fontes sem ordem, cabeçalho colado na borda e barra do celular por cima do conteúdo.
+
+**O que a medição encontrou?**
+61 componentes com espaço fora da escala, 9 alvos de toque pequenos, texto 1 px acima do centro em chips e seletores, e palavras compridas cortadas na borda.
+
+**Regras que ficam para o app**
+- Espaço: múltiplos de 4. Só 1 e 2 px são livres, para ajuste óptico e linhas. Entre cartões do mosaico, 8.
+- Fonte: 28, 20, 16, 14 e 12. Leitura em 16, com linha de 28. O 12 é só para metadado.
+- Altura de linha: 32, 24, 28, 20 e 16. Sempre par, para a letra cair no centro.
+- Toque: 44 no mínimo. O que é menor à vista ganha área invisível.
+- Etiqueta: 24 de altura, ícone de 16, 4 de respiro nos quatro lados do status, canto 8 por fora e 4 por dentro.
+- Etiqueta no meio do texto: tocar até 12 px perto dela também abre.
+- Nome longo: quebra em títulos, reticências em listas. O status nunca some.
+- Vazio: uma frase e um botão que resolve.
+- Pressionado: listas clareiam, cartões encolhem um pouco.
+- Barras do sistema: 24 no topo e 48 embaixo com botões, 24 com gestos. No Flutter, os valores vêm do aparelho.
