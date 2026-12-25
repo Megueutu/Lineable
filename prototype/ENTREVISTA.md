@@ -187,3 +187,35 @@ Era genérica: campo no topo, longe do polegar, e uma lista. Não usava nem os b
 
 **Quais tentativas?**
 Peneira: todas as notas à vista, e digitar faz crescer o que combina. Mapa: a busca acende o grafo. Frase: monta-se uma frase tocando nas partes. Direta: só o campo e texto. Recomendada: Peneira, por usar os banners e por funcionar sem saber o nome exato.
+
+## Rodada 11: a nota e o motor de Markdown
+
+**O que significa tratar cada marca por conta própria?**
+Cada uma tem leitura, escrita e desenho próprios, e nenhuma se perde ao salvar. `-`, `*` e `+` são três marcadores. `---`, `***` e `___` são três divisórias. Tarefas têm cinco estados e destaques têm sete tipos.
+
+**E permitir ou não?**
+Ajustes > Markdown lista todas, com uma chave para cada. Desligada, a marca aparece como texto comum e o arquivo não muda.
+
+**Como editar sem ver as marcas?**
+O texto é editado já pronto. Digitar `## ` ou `**forte**` formata na hora. `/` numa linha vazia abre os blocos.
+
+**E para ver as marcas?**
+Um seletor na barra: `Aa` ou `##`. Nele a nota inteira vira texto, com as marcas coloridas. O app lembra a escolha.
+
+**Onde ficam as opções de cada marca?**
+Numa faixa acima da barra, que muda conforme o bloco: estado da tarefa, tipo do destaque, linguagem do código, linhas e colunas da tabela.
+
+**Como o cartão de ligação se diferencia do Jira?**
+Pela forma. Redondo é um nó do seu grafo, com o aro na cor do espaço. Quadrado vem de fora, com o ícone do site ou do tipo de arquivo.
+
+**E uma nota que ainda não existe?**
+Fica só com contorno. Tocar cria a nota.
+
+**Como mudar um cartão?**
+Na edição, tocar nele abre as opções: na linha ou grande, nome, destino, só texto, remover. O cartão grande é `![[nota]]` ou `![[https://...]]`.
+
+**De onde vêm ícone e título dos sites?**
+No app, da própria página, guardados no aparelho para funcionar sem internet. No protótipo há ícones prontos para alguns sites, e os outros usam a inicial.
+
+**Há tentativas?**
+Três desenhos do cartão: Nó, Etiqueta e Fio. Recomendado: Nó, porque repete o desenho do grafo.

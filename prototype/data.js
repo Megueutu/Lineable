@@ -33,7 +33,7 @@ No quarto dia começa a parte de comida, com a lista de [[ramen|Ramen em Tóquio
 
 ![[ramen]]
 
-Depois sigo de trem para [[quioto|Quioto]]. A viagem leva ==2 horas e 15 minutos==.` }),
+Depois sigo de trem para [[quioto|Quioto]]. A viagem leva ==2 horas e 15 minutos==. O mapa do bairro está em https://maps.google.com/?q=Asakusa e a história em https://pt.wikipedia.org/wiki/Asakusa.` }),
     n('quioto', 'Quioto', 'asia', { banner: 'quioto', at: 52, bmode: 'inteiro', icon: null, props: { status: 'Reservado', tags: ['Japão', 'templo'], data: '2027-01-20', noites: 5, custo: 3100 }, md:
 `Templos cedo, jardins à tarde. O portão de Fushimi Inari fica aberto a noite toda, então dá para subir antes das sete.
 
@@ -88,7 +88,15 @@ O passe está explicado no [[guia-trens|Guia de trens]].` }),
 
     n('grafos', 'Grafos', 'estudos', { banner: 'rede', at: 57, icon: null, props: { status: 'Em andamento', tags: ['matemática'] }, md: `Vértices, arestas e o que dá para concluir da forma.\n\nBase para entender [[forcas|Layout por forças]].` }),
     n('forcas', 'Layout por forças', 'estudos', { at: 42, icon: ph('atom', '#E6A65C'), props: { status: 'Em andamento', tags: ['matemática', 'código'] }, links: [{ to: 'flutter' }], md: `Cada nota repele as outras e cada ligação puxa como mola.` }),
-    n('flutter', 'Flutter', 'estudos', { at: 38, icon: ph('code', '#6FB1E0'), props: { status: 'Em andamento', tags: ['código'] }, md: `Widgets, renderização e estado.` }),
+    n('flutter', 'Flutter', 'estudos', { at: 38, icon: ph('code', '#6FB1E0'), props: { status: 'Em andamento', tags: ['código'] }, md: `Tudo é widget. Começo pela [documentação](https://docs.flutter.dev/) e pelo código em https://github.com/flutter/flutter quando algo não fica claro.
+
+As animações do mapa saem de [[forcas|Layout por forças]], e a letra segue o que está em [[tipografia]]. O desenho das telas fica em https://www.figma.com/design/lineable e o orçamento de tempo em [horas.xlsx](anexos/horas.xlsx).
+
+![[https://github.com/flutter/flutter]]
+
+![[forcas]]
+
+Falta escrever [[Testes de tela]].` }),
     n('markdown', 'Markdown', 'estudos', { at: 26, icon: ph('notebook', '#C9CBD0'), props: { status: 'Pronto', tags: ['código'] }, links: [{ to: 'flutter' }, { to: 'tipografia' }], md: `Texto simples que vira página.` }),
     n('tipografia', 'Tipografia', 'estudos', { banner: 'letra', at: 36, bmode: 'inteiro', icon: null, props: { status: 'Pronto', tags: ['design'] }, md: `Peso, tamanho e espaço criam a ordem de leitura.` }),
     n('mapas-mentais', 'Mapas mentais', 'estudos', { at: 14, icon: ph('brain', '#C98BB0'), props: { status: 'Ideia', tags: ['design'] }, links: [{ to: 'grafos' }], md: `Primo distante do grafo: só tem um centro.` }),
@@ -119,8 +127,24 @@ O passe está explicado no [[guia-trens|Guia de trens]].` }),
   ];
   const desc = {
     toquio: 'Seis noites, com base em Asakusa', quioto: 'Templos cedo, jardins à tarde', ramen: 'Cinco casas, da mais leve à mais forte', fuji: 'Sentar do lado direito', mala: 'Inverno seco, uma mala média',
-    orcamento: 'Tudo em reais, sem as passagens', xangai: 'O Bund à noite', pequim: 'Muralha e centro antigo', 'ano-novo': 'Cidade cheia, reservar antes', grafos: 'Vértices, arestas e o que a forma diz', pao: 'Dezoito horas na geladeira', mar: 'Hemingway', duna: 'Frank Herbert', tipografia: 'Peso, tamanho e espaço',
+    orcamento: 'Tudo em reais, sem as passagens', xangai: 'O Bund à noite', pequim: 'Muralha e centro antigo', 'ano-novo': 'Cidade cheia, reservar antes', grafos: 'Vértices, arestas e o que a forma diz', pao: 'Dezoito horas na geladeira', mar: 'Hemingway', duna: 'Frank Herbert', tipografia: 'Peso, tamanho e espaço', markdown: 'Todas as marcas e como elas aparecem', forcas: 'Molas e repulsão',
   };
   notes.forEach(x => { x.desc = desc[x.id] || ''; });
-  return { folders, notes, lines, props };
+  /* Uma nota com todas as marcas, para comparar o texto e o desenho. */
+  notes.find(x => x.id === 'markdown').md = [
+    'Tudo o que o Lineable entende, com o desenho de cada marca. Toque em Editar e depois em ## para ver o texto por trás.',
+    '# Títulos', '## Segundo nível', '### Terceiro nível', '#### Quarto nível', '##### Quinto nível', '###### Sexto nível',
+    '## Texto', '**Negrito**, *itálico*, ***os dois***, <u>sublinhado</u>, ~~riscado~~, ==marca-texto==, `código`, H~2~O, x^2^ e a tecla <kbd>Enter</kbd>. Uma tag no meio da frase: #design. Uma nota de rodapé[^1].',
+    '## Ligações', 'Uma nota vira [[tipografia]], e dá para apontar para uma parte dela: [[toquio#Bairros]]. Um site vira https://pt.wikipedia.org/wiki/Markdown, ou com nome próprio, [guia rápido](https://www.markdownguide.org/cheat-sheet/). Um arquivo vira [resumo.pdf](anexos/resumo.pdf), e um contato, [Escrever](mailto:oi@exemplo.com).', '![[grafos]]', '![[https://www.youtube.com/watch?v=lineable]]',
+    '## Listas', '- Ponto\n  - Dentro\n    - Mais dentro\n- Outro ponto', '* Anel, para itens soltos', '+ Mais, para somar pontos a favor', '1. Primeiro\n   1. Parte a\n   2. Parte b\n2. Segundo',
+    '- [ ] A fazer\n- [/] Fazendo\n- [x] Feita\n- [!] Importante\n- [-] Cancelada',
+    '## Citação e destaques', '> Escrever é cortar palavras.\n> — Autor desconhecido', '> [!nota] Um detalhe para lembrar.', '> [!dica] Um atalho que ajuda.', '> [!atencao] Algo para conferir antes.', '> [!perigo] Algo que não tem volta.', '> [!pergunta] Uma dúvida em aberto.', '> [!feito] Resolvido.', '> [!exemplo]- Toque para abrir\n> Este destaque começa recolhido.',
+    '## Código e tabela', '```dart\n// Uma nota vira um nó\nfinal no = Node(nota.id, raio: 24);\ngrafo.add(no);\n```', '| Marca | Uso | Vezes |\n| --- | :---: | ---: |\n| Título | ordem | 12 |\n| Lista | passos | 8 |',
+    '## Imagem e divisórias', '![A mesma letra em outro tamanho](letra)', '---', 'Linha acima, pontos abaixo.', '***', 'E um respiro, sem traço.', '___', 'Fim.', '[^1]: Toque no número para vir até aqui.',
+  ].join('\n\n');
+  const web = {
+    'https://docs.flutter.dev/': { t: 'Documentação do Flutter' }, 'https://github.com/flutter/flutter': { t: 'flutter/flutter', d: 'Código do Flutter, para criar apps de celular, web e computador.' }, 'https://www.figma.com/design/lineable': { t: 'Telas do Lineable' },
+    'https://maps.google.com/?q=Asakusa': { t: 'Asakusa' }, 'https://www.youtube.com/watch?v=lineable': { t: 'Como organizar notas em grafo', d: 'Vídeo de exemplo, 12 minutos.' },
+  };
+  return { folders, notes, lines, props, web };
 };
