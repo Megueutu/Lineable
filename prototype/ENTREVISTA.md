@@ -281,3 +281,63 @@ Sim, em Ajustes, Propriedades, "Mostrar nas notas": ocultas, no topo ou no fim. 
 
 **E quando aparecem, como são?**
 Uma linha corrida de valores, sem a tabela de nome e valor. Status e tags dispensam o nome. Data e número levam o nome dentro da própria caixa. Valor vazio não aparece.
+
+## Rodada 15: investigar a edição
+
+**O que acontecia ao entrar na edição?**
+O texto descia: 20 px em Tóquio, até 124 px em uma nota sem banner. A pessoa perdia o ponto que ia corrigir.
+
+**O que acontecia ao tocar em um bloco?**
+Surgia uma caixa com 7 px de sobra, quase encostada nos vizinhos. Cada tipo tinha um destaque próprio, cinco ao todo. A tabela mudava de altura em 76 px.
+
+**E os controles?**
+Dois seletores iguais na mesma tela, Ler ou Editar e Aa ou ##. Duas faixas embaixo, as duas com ícones cortados. Círculos escuros sobre o banner.
+
+**E no resto do app?**
+Raios de canto e ícones em muitos tamanhos sem motivo. Listas de escolha ora em painel, ora em popup. Aviso com cor própria, fora da paleta. Um painel que só servia para abrir um popup.
+
+**Qual é o problema de fundo?**
+O app mostrava o modo em vez de mostrar a nota. E cada parte resolvia sozinha como abrir uma escolha.
+
+## Rodada 16: refazer a edição
+
+**Qual é a regra da nota?**
+Ler e editar têm a mesma medida. Nada muda de lugar, em nenhum bloco. A exceção é o destaque recolhido, que se abre para ser editado.
+
+**Como se sabe que está editando?**
+Pelo cursor, pela barra e pelo sinal de certo no topo. O seletor saiu.
+
+**Onde ficam as opções do bloco?**
+Em um popup só, no nome do bloco na barra. A barra cabe inteira em 360.
+
+**Onde foi parar o ##?**
+No menu da nota: Editar com as marcas.
+
+**Quais são as três variantes?**
+1. Contínua: não há modo. Tocar no texto põe o cursor ali. É a que está no fluxo principal.
+2. Margem: o lápis abre a edição e um traço na margem segue o cursor.
+3. Foco: o lápis abre a edição, o resto da nota apaga e a barra fica junto do bloco.
+
+## Rodada 17: um padrão para tudo
+
+**Painel ou popup?**
+Lista de escolha é popup, preso ao que foi tocado. Painel só para o que pede espaço: imagens, busca de nota, criar, editar uma propriedade.
+
+**Um painel pode abrir popup?**
+Nunca, e o código impede. Um passo a mais troca o conteúdo no mesmo lugar, com volta. Popup pode levar a um painel, e aí o popup sai.
+
+**Ícone, palavra ou os dois?**
+- Menu de ações: ícone e palavra, sempre.
+- Lista de valores: só palavra. A escolhida leva um certo ou um fundo.
+- Botão principal, filtro e seletor: só palavra.
+- Barra do topo e barra de texto: só ícone, para ações que todos conhecem.
+- O nome do bloco na barra é palavra, porque o ícone sozinho não se explica.
+
+**E os avisos?**
+Um formato só: a superfície do app, frase curta e Desfazer na cor de destaque. Fica acima do que estiver embaixo. Apagar um bloco também passou a ter Desfazer.
+
+**Quais são as medidas?**
+- Raio: 4, 8, 12, 20, 24 e 36. O 36 é do painel.
+- Ícone: 16 junto de texto, 20 em menu, 22 na barra.
+- Botão principal: cor cheia, sem degradê.
+- Lista: sem linha divisória. O espaço separa.

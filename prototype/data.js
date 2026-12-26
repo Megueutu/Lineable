@@ -132,7 +132,7 @@ Falta escrever [[Testes de tela]].` }),
   notes.forEach(x => { x.desc = desc[x.id] || ''; });
   /* Uma nota com todas as marcas, para comparar o texto e o desenho. */
   notes.find(x => x.id === 'markdown').md = [
-    'Tudo o que o Lineable entende, com o desenho de cada marca. Toque em Editar e depois em ## para ver o texto por trás.',
+    'Tudo o que o Lineable entende, com o desenho de cada marca. No menu da nota, Editar com as marcas mostra o texto por trás.',
     '# Títulos', '## Segundo nível', '### Terceiro nível', '#### Quarto nível', '##### Quinto nível', '###### Sexto nível',
     '## Texto', '**Negrito**, *itálico*, ***os dois***, <u>sublinhado</u>, ~~riscado~~, ==marca-texto==, `código`, H~2~O, x^2^ e a tecla <kbd>Enter</kbd>. Uma tag no meio da frase: #design. Uma nota de rodapé[^1].',
     '## Ligações', 'Uma nota vira [[tipografia]], e dá para apontar para uma parte dela: [[toquio#Bairros]]. Um site vira https://pt.wikipedia.org/wiki/Markdown, ou com nome próprio, [guia rápido](https://www.markdownguide.org/cheat-sheet/). Um arquivo vira [resumo.pdf](anexos/resumo.pdf), e um contato, [Escrever](mailto:oi@exemplo.com).', '![[grafos]]', '![[https://www.youtube.com/watch?v=lineable]]',
