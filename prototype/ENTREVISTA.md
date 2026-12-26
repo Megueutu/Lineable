@@ -250,3 +250,23 @@ Tela poluída, cantos pouco arredondados, fontes sem ordem, cabeçalho colado na
 - Vazio: uma frase e um botão que resolve.
 - Pressionado: listas clareiam, cartões encolhem um pouco.
 - Barras do sistema: 24 no topo e 48 embaixo com botões, 24 com gestos. No Flutter, os valores vêm do aparelho.
+
+## Rodada 13: valores na nota
+
+**O que incomodava?**
+Tocar em uma tag abria um painel de tela inteira com uma pilha de opções fora de ordem. Texto com caixa e texto sem caixa começavam em lugares diferentes. E a nota terminava em uma sessão de ligações que ninguém pediu.
+
+**Como um valor é editado?**
+Em um popup preso à linha tocada, sem escurecer a nota. Texto e número nem abrem popup: a própria caixa vira campo. Sim ou não troca com um toque.
+
+**Em que ordem aparecem as opções?**
+Tags em ordem alfabética, em duas colunas, e a ordem não muda quando se marca uma. Status na ordem em que foi definido, porque ela é a sequência do trabalho.
+
+**E a propriedade em si?**
+O nome dela é outro alvo: editar ou tirar desta nota. O valor cuida só do valor.
+
+**Como fica a aparência?**
+Todo valor usa a mesma caixa: 28 de altura, canto 8, começo na mesma coluna. Só o status tem cor, igual ao da Etiqueta no texto. Os traços em volta do grupo saíram.
+
+**O que ficou no fim da nota?**
+Nada. Ligar continua no menu da nota e no próprio texto, com `[[`. As ligações se veem no grafo.
