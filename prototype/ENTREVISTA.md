@@ -348,7 +348,7 @@ Um formato só: a superfície do app, frase curta e Desfazer na cor de destaque.
 Provavelmente duas coisas juntas. A Montserrat é larga: em cartão estreito ela quebra e corta mais títulos que as outras. E os desenhos de exemplo, chapados e saturados, davam cara de amostra ao app.
 
 **Quais fontes entram na comparação?**
-Geist, Inter, Figtree, Plus Jakarta Sans, DM Sans, Instrument Sans e Bricolage Grotesque. Todas abertas, então podem ir dentro do app. A Montserrat continua no fluxo principal até a escolha.
+Geist, Inter, Figtree, Plus Jakarta Sans, DM Sans, Instrument Sans e Bricolage Grotesque. Todas abertas, então podem ir dentro do app. A Geist foi a escolhida e está no fluxo principal.
 
 **O que muda junto com a fonte?**
 Só o peso do texto corrido, para cada uma ficar com a mesma força. Tamanhos e espaços são os mesmos, para a comparação ser justa.

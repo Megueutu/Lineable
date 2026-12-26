@@ -4,7 +4,7 @@ const app = $('#app'), pageEl = $('#page'), PAL = ['#62C3A0', '#46A758', '#3E9BE
 const IMGS = ['cerejeira', 'outono', 'folhas', 'entardecer', 'serra', 'floresta', 'fuji', 'vale', 'copas', 'pinheiros', 'trigo', 'mar', 'dunas', 'estrada'];
 const store = { get: () => { try { return JSON.parse(localStorage.lineable || '{}'); } catch { return {}; } }, set: v => { try { localStorage.lineable = JSON.stringify(v); } catch { } } };
 let db = SEED(); db.notes.forEach(n => n.mod = Date.now() - (60 - n.at) * 864e5);
-let opts = { home: 'notas', bs: 'peneira', src: 'formatado', em: 'continua', font: 'montserrat', pp: 'oculta', lc: 'etiqueta', mdoff: [], node: 'retrato', relief: 'relevo', nav: 'botoes', theme: 'dark', banner: 'fundido', open: 'ler', labels: true, layout: 'force', view: 'galeria', nv: 'mosaico', cv: 'capa', detail: false, motion: true, wifi: true, ...store.get() }; if (opts.v !== 3 && opts.v !== 4) Object.assign(opts, { nv: 'mosaico', cv: 'capa', home: 'notas' }); if (opts.v !== 4) Object.assign(opts, { lc: 'etiqueta', v: 4 });
+let opts = { home: 'notas', bs: 'peneira', src: 'formatado', em: 'continua', font: 'geist', pp: 'oculta', lc: 'etiqueta', mdoff: [], node: 'retrato', relief: 'relevo', nav: 'botoes', theme: 'dark', banner: 'fundido', open: 'ler', labels: true, layout: 'force', view: 'galeria', nv: 'mosaico', cv: 'capa', detail: false, motion: true, wifi: true, ...store.get() }; if (![3, 4, 5].includes(opts.v)) Object.assign(opts, { nv: 'mosaico', cv: 'capa', home: 'notas' }); if (![4, 5].includes(opts.v)) opts.lc = 'etiqueta'; if (opts.v !== 5) Object.assign(opts, { font: 'geist', v: 5 });
 opts.mdoff.forEach(k => MD.off.add(k));
 let trial = {}; const O = k => trial[k] ?? opts[k], HM = () => O('home') === 'notas' ? 'grafo' : O('home'), START = () => O('home') === 'notas' ? 'notas' : 'home';
 /* A fonte também entra no desenho do grafo, que é canvas. */
@@ -798,7 +798,7 @@ new ResizeObserver(() => { sheets.forEach(s => s.go(s.at)); }).observe(app);
 
 /* ---------- protótipo: fluxo, sugestões, apontamentos ---------- */
 const TOP = {
-  font: ['Fonte', [['montserrat', 'Montserrat', 'A atual. Letras largas e redondas.'], ['geist', 'Geist', 'Da Vercel. Seca e exata, com traço suíço.'], ['inter', 'Inter', 'Feita para telas. Neutra, muito usada em interfaces.'], ['figtree', 'Figtree', 'Simples e amigável, sem parecer infantil.'], ['jakarta', 'Plus Jakarta Sans', 'Moderna, mais estreita que a atual e ainda redonda.'], ['dm', 'DM Sans', 'Geométrica e compacta, forte em títulos.'], ['instrument', 'Instrument Sans', 'Editorial e um pouco condensada.'], ['bricolage', 'Bricolage Grotesque', 'A de mais personalidade, com cortes nos títulos.']]],
+  font: ['Fonte', [['geist', 'Geist', 'Da Vercel. Seca e exata, com traço suíço.'], ['montserrat', 'Montserrat', 'A anterior. Letras largas e redondas.'], ['inter', 'Inter', 'Feita para telas. Neutra, muito usada em interfaces.'], ['figtree', 'Figtree', 'Simples e amigável, sem parecer infantil.'], ['jakarta', 'Plus Jakarta Sans', 'Moderna, mais estreita que a atual e ainda redonda.'], ['dm', 'DM Sans', 'Geométrica e compacta, forte em títulos.'], ['instrument', 'Instrument Sans', 'Editorial e um pouco condensada.'], ['bricolage', 'Bricolage Grotesque', 'A de mais personalidade, com cortes nos títulos.']]],
   em: ['Edição da nota', [['continua', 'Contínua', 'Ler e editar são a mesma tela. Toque no texto e escreva.'], ['margem', 'Margem', 'O lápis abre a edição. Um traço na margem segue o cursor.'], ['foco', 'Foco', 'O lápis abre a edição. O resto apaga e a barra fica junto do bloco.']]],
   lc: ['Ligações no texto', [['etiqueta', 'Etiqueta', 'Caixa com borda e o status da nota, como no Jira.'], ['no', 'Nó', 'Redondo é nota do grafo. Quadrado vem de fora.'], ['fio', 'Fio', 'Só o ícone e um traço embaixo. Some no texto.']]],
   bs: ['Busca', [['peneira', 'Peneira', 'Todas à vista. Digite: o que combina cresce, o resto encolhe.'], ['mapa', 'Mapa', 'A busca acende as notas no grafo e apaga as outras.'], ['frase', 'Frase', 'Sem digitar. Toque nas partes sublinhadas.'], ['direta', 'Direta', 'O título é o campo. O melhor resultado vem grande.'], ['anterior', 'Anterior', 'A que você achou feia, só para comparar.']]],
@@ -813,7 +813,7 @@ const toTent = () => { proto('fluxo'); ui.tab = 'ajustes'; ui.sub = 'tent'; rend
 $('#sug').onclick = e => { if (e.target.closest('[data-x]')) return toTent(); const t = e.target.closest('[data-t]'), d = e.target.closest('[data-d]'); if (t) st.t = t.dataset.t; else if (d) { const n = TOP[st.t][1].length; st.i[st.t] = (st.i[st.t] + +d.dataset.d + n) % n; } else if (e.target.closest('[data-use]')) { setO(st.t, TOP[st.t][1][st.i[st.t]][0]); toast(`${TOP[st.t][1][st.i[st.t]][1]} entrou no fluxo principal`); } else return; sug(); };
 const N1 = (id, m) => () => { show('asia'); openNote(id, 'full'); if (m) A.mode('editar'); };
 const FB = [
-  ['Fonte e fotos', 'Oito fontes para comparar na tela inicial.', () => { st.t = 'font'; proto('sugestoes'); }],
+  ['Fonte e fotos', 'Geist é a escolhida. As outras sete seguem em Tentativas.', () => { st.t = 'font'; proto('sugestoes'); }],
   ['Edição refeita', 'Nada muda de lugar ao editar. Três variantes em Tentativas.', () => { st.t = 'em'; proto('sugestoes'); }],
   ['Revisão de acabamento', 'Espaços em múltiplos de 4, toque de 44 px, texto centrado e nomes longos.', () => A.homekey()],
   ['Cada marca do Markdown', 'Uma nota mostra todas, cada uma com desenho próprio.', () => { ui.last = 'estudos'; openNote('markdown', 'full'); }],
@@ -854,6 +854,6 @@ $('#dev').onchange = e => { const [w, h] = e.target.value.split('x'); app.style.
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['fluxo', 'sugestoes', 'apontamentos'].includes(h) && h !== ui.p) proto(h); });
 const boot = d => { if (d?.db) db = d.db; const h = location.hash.slice(1); proto(['sugestoes', 'apontamentos'].includes(h) ? h : 'fluxo'); };
 window.claude?.hot?.snapshot(() => ({ db }));
-document.fonts.load('700 20px Montserrat').finally(() => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data));
+setFace(); document.fonts.load(`700 20px ${window.FF}`).finally(() => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data));
 window.LN = { A, ui, get db() { return db; }, get G() { return G; }, proto, openNote, show, sheets, nodeMenu, act: i => activate(i) };
 }
