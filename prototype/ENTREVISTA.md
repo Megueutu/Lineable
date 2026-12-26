@@ -270,3 +270,14 @@ Todo valor usa a mesma caixa: 28 de altura, canto 8, começo na mesma coluna. S�
 
 **O que ficou no fim da nota?**
 Nada. Ligar continua no menu da nota e no próprio texto, com `[[`. As ligações se veem no grafo.
+
+## Rodada 14: propriedades fora da nota
+
+**Onde ficam as propriedades?**
+Fora da nota. Ela abre só com imagem, título, descrição e texto. A lista completa está no menu da nota, em um popup.
+
+**Dá para mostrar?**
+Sim, em Ajustes, Propriedades, "Mostrar nas notas": ocultas, no topo ou no fim. Vem oculta.
+
+**E quando aparecem, como são?**
+Uma linha corrida de valores, sem a tabela de nome e valor. Status e tags dispensam o nome. Data e número levam o nome dentro da própria caixa. Valor vazio não aparece.
