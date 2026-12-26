@@ -1,12 +1,15 @@
 {
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { esc } = MD;
 const app = $('#app'), pageEl = $('#page'), PAL = ['#62C3A0', '#46A758', '#3E9BE9', '#7FA8D9', '#C98BB0', '#E5588A', '#E5785A', '#F0A43A', '#E9C46A', '#C9CBD0'];
-const IMGS = ['toquio', 'quioto', 'ramen', 'xangai', 'muralha', 'lanternas', 'trem', 'mapa', 'rede', 'letra', 'pao', 'mar', 'dunas', 'mala'];
+const IMGS = ['cerejeira', 'outono', 'folhas', 'entardecer', 'serra', 'floresta', 'fuji', 'vale', 'copas', 'pinheiros', 'trigo', 'mar', 'dunas', 'estrada'];
 const store = { get: () => { try { return JSON.parse(localStorage.lineable || '{}'); } catch { return {}; } }, set: v => { try { localStorage.lineable = JSON.stringify(v); } catch { } } };
 let db = SEED(); db.notes.forEach(n => n.mod = Date.now() - (60 - n.at) * 864e5);
-let opts = { home: 'notas', bs: 'peneira', src: 'formatado', em: 'continua', pp: 'oculta', lc: 'etiqueta', mdoff: [], node: 'retrato', relief: 'relevo', nav: 'botoes', theme: 'dark', banner: 'fundido', open: 'ler', labels: true, layout: 'force', view: 'galeria', nv: 'mosaico', cv: 'capa', detail: false, motion: true, wifi: true, ...store.get() }; if (opts.v !== 3 && opts.v !== 4) Object.assign(opts, { nv: 'mosaico', cv: 'capa', home: 'notas' }); if (opts.v !== 4) Object.assign(opts, { lc: 'etiqueta', v: 4 });
+let opts = { home: 'notas', bs: 'peneira', src: 'formatado', em: 'continua', font: 'montserrat', pp: 'oculta', lc: 'etiqueta', mdoff: [], node: 'retrato', relief: 'relevo', nav: 'botoes', theme: 'dark', banner: 'fundido', open: 'ler', labels: true, layout: 'force', view: 'galeria', nv: 'mosaico', cv: 'capa', detail: false, motion: true, wifi: true, ...store.get() }; if (opts.v !== 3 && opts.v !== 4) Object.assign(opts, { nv: 'mosaico', cv: 'capa', home: 'notas' }); if (opts.v !== 4) Object.assign(opts, { lc: 'etiqueta', v: 4 });
 opts.mdoff.forEach(k => MD.off.add(k));
 let trial = {}; const O = k => trial[k] ?? opts[k], HM = () => O('home') === 'notas' ? 'grafo' : O('home'), START = () => O('home') === 'notas' ? 'notas' : 'home';
+/* A fonte também entra no desenho do grafo, que é canvas. */
+const FACE = { montserrat: 'Montserrat', geist: 'Geist', inter: 'Inter', figtree: 'Figtree', jakarta: 'Plus Jakarta Sans', dm: 'DM Sans', instrument: 'Instrument Sans', bricolage: 'Bricolage Grotesque' };
+function setFace() { const k = O('font'), d = document.documentElement; if (d.dataset.font === k) return; d.dataset.font = k; window.FF = JSON.stringify(FACE[k]); Promise.all([500, 600, 700].map(w => document.fonts.load(`${w} 16px ${window.FF}`))).then(() => { if (G) { G.sprites = {}; G.wake(); } if (ui.tab === 'notas') render(true); }); }
 const ui = { p: 'fluxo', tab: 'home', space: 'asia', last: 'asia', lib: 'tudo', group: '', sel: null, q: '', sub: null, focus: null, exp: new Set(), ph: {} };
 
 /* ---------- ícones ---------- */
@@ -14,7 +17,7 @@ const svg = (b, z, v = 256) => `<svg width="${z}" height="${z}" viewBox="0 0 ${v
 const I = (n, z = 22) => svg(IC.ui[n], z), F = (n, z = 22) => svg(IC.fill[n] || IC.ui[n], z);
 const glyph = (ic, z = 32) => ic.k === 'em' ? svg(IC.em[ic.n], z, 32) : ic.k === 'tx' ? `<span class="big" style="color:${ic.c || 'inherit'}">${esc(ic.n)}</span>` : `<span style="color:${ic.c === '#C9CBD0' ? 'var(--sub)' : ic.c};display:contents">${svg(IC.duo[ic.n], z)}</span>`;
 const url = b => `url(img/${b}.jpg)`;
-const tile = (x, z = 40) => { const ic = x.icon; if (!ic && x.banner || ic?.k === 'im') return `<span class="tile" style="--z:${z}px;background-image:${url(x.banner || 'rede')}"></span>`; return `<span class="tile" style="--z:${z}px">${ic ? (ic.k === 'tx' ? `<span style="color:${ic.c || 'inherit'}">${esc(ic.n)}</span>` : glyph(ic)) : esc(x.title[0] || '?')}</span>`; };
+const tile = (x, z = 40) => { const ic = x.icon; if (!ic && x.banner || ic?.k === 'im') return `<span class="tile" style="--z:${z}px;background-image:${url(x.banner || 'copas')}"></span>`; return `<span class="tile" style="--z:${z}px">${ic ? (ic.k === 'tx' ? `<span style="color:${ic.c || 'inherit'}">${esc(ic.n)}</span>` : glyph(ic)) : esc(x.title[0] || '?')}</span>`; };
 const cover = (x, extra = '', st = '') => x.banner ? `<span class="im" style="background-image:${url(x.banner)};background-position:50% ${x.fy ?? 50}%;${st}">${extra}</span>` : `<span class="im nb" style="${st}">${glyph(x.icon && x.icon.k !== 'im' ? x.icon : { k: 'tx', n: x.title[0] || '?' })}${extra}</span>`;
 
 /* ---------- modelo ---------- */
@@ -119,7 +122,7 @@ const item = (ic, t, a, o = {}) => `<button class="mi ${o.red ? 'red' : ''}" dat
 
 /* ---------- moldura do app ---------- */
 function chrome() {
-  app.dataset.nav = opts.nav; app.classList.toggle('dw', !!doc() && wide()); document.documentElement.dataset.app = opts.theme;
+  app.dataset.nav = opts.nav; app.classList.toggle('dw', !!doc() && wide()); document.documentElement.dataset.app = opts.theme; setFace();
   $('#sbar').innerHTML = '<span>9:41</span><span><i></i></span>'; const d = doc();
   $('#sbar').classList.toggle('over', !!(d && d.at === 'full' && !wide() && !d.el.classList.contains('nob') && !d.el.classList.contains('solid')) || (ui.tab === 'home' && HM() === 'retomar' && !ui.space && !d && opts.theme === 'dark'));
   $('#nbar').innerHTML = `<button data-a="back" aria-label="Voltar">${I('triangle', 16).replace('<svg', '<svg style="transform:rotate(-90deg)"')}</button><button data-a="homekey" aria-label="Início">${I('circle', 16)}</button><button data-a="recent" aria-label="Recentes">${I('square', 16)}</button>`;
@@ -534,7 +537,7 @@ const SUBS = {
   md: ['Markdown', () => `<div class="set">${pick('note-pencil', 'Ao editar', 'src')}${rw('notebook', 'Ver todas as marcas numa nota', { a: 'go:markdown' })}</div><p class="s pad" style="margin:0 0 16px">Uma marca desligada aparece como texto comum. O arquivo não muda.</p>${MD.SYN.map(([t, L]) => `<h2 class="t pad" style="margin-bottom:8px">${t}</h2><div class="set">${L.map(([k, n, ex]) => rw('', n, { s: `<code class="mono">${esc(ex)}</code>`, sw: !MD.off.has(k), a: 'mdt:' + k })).join('')}</div>`).join('')}`],
   dados: ['Arquivos', () => `<div class="set">${rw('folder', 'Local', { s: 'Documentos, pasta Lineable' })}${rw('database', 'Refazer índice', { a: 'say:Índice refeito com ' + plural(db.notes.length, 'nota') })}${rw('export', 'Exportar tudo em .md', { a: 'say:No app, isso gera um arquivo zip' })}</div>`],
   acesso: ['Acessibilidade', () => `<div class="set">${rw('', 'Reduzir movimento', { s: 'Segue o sistema' })}${rw('', 'Tamanho do texto', { s: 'Segue o sistema' })}</div>`],
-  sobre: ['Sobre', () => `<div class="set">${rw('', 'Versão', { v: '0.1.0' })}${rw('', 'Fontes e ícones', { s: 'Montserrat (OFL), Phosphor (MIT), Fluent Emoji (MIT), SVG Logos (CC0)' })}</div>`],
+  sobre: ['Sobre', () => `<div class="set">${rw('', 'Versão', { v: '0.1.0' })}${rw('', 'Fontes e ícones', { s: FACE[O('font')] + ' (OFL), Phosphor (MIT), Fluent Emoji (MIT), SVG Logos (CC0)' })}</div>`],
   props: ['Propriedades', () => `<div class="set">${pick('eye', 'Mostrar nas notas', 'pp')}</div><div class="set">${db.props.map(p => rw(PT[p.type][1], esc(p.name), { s: PT[p.type][0], v: plural(used(p.id).length, 'nota'), a: 'editprop:' + p.id })).join('')}<button class="more" data-a="newprop" style="min-height:60px">${I('plus', 16)}Nova propriedade</button></div>`],
 };
 function settingsPage() {
@@ -795,6 +798,7 @@ new ResizeObserver(() => { sheets.forEach(s => s.go(s.at)); }).observe(app);
 
 /* ---------- protótipo: fluxo, sugestões, apontamentos ---------- */
 const TOP = {
+  font: ['Fonte', [['montserrat', 'Montserrat', 'A atual. Letras largas e redondas.'], ['geist', 'Geist', 'Da Vercel. Seca e exata, com traço suíço.'], ['inter', 'Inter', 'Feita para telas. Neutra, muito usada em interfaces.'], ['figtree', 'Figtree', 'Simples e amigável, sem parecer infantil.'], ['jakarta', 'Plus Jakarta Sans', 'Moderna, mais estreita que a atual e ainda redonda.'], ['dm', 'DM Sans', 'Geométrica e compacta, forte em títulos.'], ['instrument', 'Instrument Sans', 'Editorial e um pouco condensada.'], ['bricolage', 'Bricolage Grotesque', 'A de mais personalidade, com cortes nos títulos.']]],
   em: ['Edição da nota', [['continua', 'Contínua', 'Ler e editar são a mesma tela. Toque no texto e escreva.'], ['margem', 'Margem', 'O lápis abre a edição. Um traço na margem segue o cursor.'], ['foco', 'Foco', 'O lápis abre a edição. O resto apaga e a barra fica junto do bloco.']]],
   lc: ['Ligações no texto', [['etiqueta', 'Etiqueta', 'Caixa com borda e o status da nota, como no Jira.'], ['no', 'Nó', 'Redondo é nota do grafo. Quadrado vem de fora.'], ['fio', 'Fio', 'Só o ícone e um traço embaixo. Some no texto.']]],
   bs: ['Busca', [['peneira', 'Peneira', 'Todas à vista. Digite: o que combina cresce, o resto encolhe.'], ['mapa', 'Mapa', 'A busca acende as notas no grafo e apaga as outras.'], ['frase', 'Frase', 'Sem digitar. Toque nas partes sublinhadas.'], ['direta', 'Direta', 'O título é o campo. O melhor resultado vem grande.'], ['anterior', 'Anterior', 'A que você achou feia, só para comparar.']]],
@@ -803,12 +807,13 @@ const TOP = {
   home: ['Tela inicial', [['notas', 'Notas', 'O mosaico abre primeiro. O grafo fica no botão.'], ['grafo', 'Último grafo', 'Abre direto no último espaço usado.'], ['mapa', 'Mapa dos espaços', 'Cada espaço é uma ilha. Toque para mergulhar.'], ['retomar', 'Retomar', 'Grafo ao vivo no topo e a última nota logo abaixo.'], ['trilhos', 'Trilhos', 'As Lines viram trilhos e as notas, estações.']]],
   node: ['Nodes', [['retrato', 'Retrato', 'O banner da nota dentro de um aro de metal.'], ['metal', 'Metal', 'Discos escovados com o ícone gravado.'], ['constelacao', 'Constelação', 'Pontos de luz. Bom para espaços muito cheios.']]],
   relief: ['Fundo do grafo', [['relevo', 'Relevo', 'Terreno criado pelas suas notas e ligações.'], ['nevoa', 'Névoa', 'Luz na cor do espaço em volta das notas.'], ['malha', 'Malha', 'Grade técnica que acompanha o zoom.']]],
-}; let st = { t: 'em', i: { em: 0, lc: 0, bs: 0, nv: 0, cv: 0, home: 0, node: 1, relief: 1 } };
-function sug() { const [, V] = TOP[st.t], i = st.i[st.t], v = V[i], on = opts[st.t] === v[0]; trial = { [st.t]: v[0] }; $('#sug').innerHTML = `<div class="row" style="gap:4px;margin-bottom:8px"><div class="chips" style="flex:1;margin:0">${Object.entries(TOP).map(([k, [t]]) => `<button class="chip ${k === st.t ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div><button class="ib" data-x aria-label="Voltar para Ajustes">${I('x')}</button></div><div class="row" style="gap:8px"><button class="ib" data-d="-1" aria-label="Opção anterior">${I('caret-left')}</button><div style="flex:1"><div class="t">${v[1]} <span class="s">${i + 1} de ${V.length}</span></div><div class="s">${v[2]}</div></div><button class="ib" data-d="1" aria-label="Próxima opção">${I('caret-right')}</button><button class="btn ${on ? '' : 'm'}" data-use ${on ? 'disabled' : ''}>${on ? 'No fluxo' : 'Usar'}</button></div>`; doc()?.close(); closeMenus(); ui.sel = null; ui.tab = st.t === 'bs' ? 'buscar' : st.t === 'nv' || (st.t === 'home' && v[0] === 'notas') ? 'notas' : 'home'; if (st.t === 'bs') ui.q = ''; ui.focus = null; ui.space = st.t === 'home' && v[0] !== 'grafo' ? null : ui.last; render(); if (st.t === 'cv') A.spaces(); if (st.t === 'lc') openNote('flutter', 'full'); if (st.t === 'em') { openNote('toquio', 'full'); A.mode('editar'); ed.act = 0; paintMd(); } }
+}; let st = { t: 'font', i: { font: 0, em: 0, lc: 0, bs: 0, nv: 0, cv: 0, home: 0, node: 1, relief: 1 } };
+function sug() { const [, V] = TOP[st.t], i = st.i[st.t], v = V[i], on = opts[st.t] === v[0]; trial = { [st.t]: v[0] }; $('#sug').innerHTML = `<div class="row" style="gap:4px;margin-bottom:8px"><div class="chips" style="flex:1;margin:0">${Object.entries(TOP).map(([k, [t]]) => `<button class="chip ${k === st.t ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div><button class="ib" data-x aria-label="Voltar para Ajustes">${I('x')}</button></div><div class="row" style="gap:8px"><button class="ib" data-d="-1" aria-label="Opção anterior">${I('caret-left')}</button><div style="flex:1"><div class="t">${v[1]} <span class="s">${i + 1} de ${V.length}</span></div><div class="s">${v[2]}</div></div><button class="ib" data-d="1" aria-label="Próxima opção">${I('caret-right')}</button><button class="btn ${on ? '' : 'm'}" data-use ${on ? 'disabled' : ''}>${on ? 'No fluxo' : 'Usar'}</button></div>`; doc()?.close(); closeMenus(); ui.sel = null; ui.tab = st.t === 'bs' ? 'buscar' : st.t === 'nv' || st.t === 'font' || (st.t === 'home' && v[0] === 'notas') ? 'notas' : 'home'; if (st.t === 'bs') ui.q = ''; ui.focus = null; ui.space = st.t === 'home' && v[0] !== 'grafo' ? null : ui.last; render(); if (st.t === 'cv') A.spaces(); if (st.t === 'lc') openNote('flutter', 'full'); if (st.t === 'em') { openNote('toquio', 'full'); A.mode('editar'); ed.act = 0; paintMd(); } }
 const toTent = () => { proto('fluxo'); ui.tab = 'ajustes'; ui.sub = 'tent'; render(); };
 $('#sug').onclick = e => { if (e.target.closest('[data-x]')) return toTent(); const t = e.target.closest('[data-t]'), d = e.target.closest('[data-d]'); if (t) st.t = t.dataset.t; else if (d) { const n = TOP[st.t][1].length; st.i[st.t] = (st.i[st.t] + +d.dataset.d + n) % n; } else if (e.target.closest('[data-use]')) { setO(st.t, TOP[st.t][1][st.i[st.t]][0]); toast(`${TOP[st.t][1][st.i[st.t]][1]} entrou no fluxo principal`); } else return; sug(); };
 const N1 = (id, m) => () => { show('asia'); openNote(id, 'full'); if (m) A.mode('editar'); };
 const FB = [
+  ['Fonte e fotos', 'Oito fontes para comparar na tela inicial.', () => { st.t = 'font'; proto('sugestoes'); }],
   ['Edição refeita', 'Nada muda de lugar ao editar. Três variantes em Tentativas.', () => { st.t = 'em'; proto('sugestoes'); }],
   ['Revisão de acabamento', 'Espaços em múltiplos de 4, toque de 44 px, texto centrado e nomes longos.', () => A.homekey()],
   ['Cada marca do Markdown', 'Uma nota mostra todas, cada uma com desenho próprio.', () => { ui.last = 'estudos'; openNote('markdown', 'full'); }],
@@ -825,7 +830,7 @@ const FB = [
   ['Aba Notas poluída', 'As grids com banner voltaram, sem filtros nem status à vista.', () => A.tab('notas')],
   ['Painéis pouco arredondados', 'Cantos bem maiores em todos os painéis, botões e campos.', () => { show('asia'); G.sel = 'quioto'; openNote('quioto', 'half'); }],
   ['Imagem do espaço', 'Capa escolhida por você. O botão de imagem troca.', () => A.spaces()],
-  ['Fonte cromada', 'Saiu. Montserrat em tudo, texto em cor sólida.', N1('toquio')],
+  ['Fonte cromada', 'Saiu. Uma fonte só em tudo, texto em cor sólida.', N1('toquio')],
   ['Leitura e edição', 'O seletor saiu. Toque no texto para escrever, e no certo para concluir.', N1('toquio')],
   ['Modos do banner', 'Fundido, borda a borda, solto ou sem banner, por nota.', () => { N1('ramen', 1)(); A.banner(); }],
   ['Outras visualizações', 'Galeria, mosaico, lista e tabela, usando os banners.', () => { A.tab('notas'); A.views(); }],

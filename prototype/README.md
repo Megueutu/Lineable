@@ -16,4 +16,4 @@ Abrir: `python3 -m http.server` nesta pasta. Decisões em [ENTREVISTA.md](ENTREV
 | `app.js`, `app.css` | telas e painéis |
 | `tools/` | geram as imagens e o `icons.js` |
 
-Ícones: Phosphor (MIT). Emojis: Fluent Emoji, Microsoft (MIT). Fontes: Montserrat e JetBrains Mono (OFL, em `fonts/`). Imagens desenhadas para este protótipo.
+Ícones: Phosphor (MIT). Emojis: Fluent Emoji, Microsoft (MIT). Fontes: Montserrat, JetBrains Mono e as sete da tentativa Fonte (OFL, em `fonts/`). Fotos: Unsplash, lista em `img/FOTOS.md`.

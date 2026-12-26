@@ -341,3 +341,17 @@ Um formato só: a superfície do app, frase curta e Desfazer na cor de destaque.
 - Ícone: 16 junto de texto, 20 em menu, 22 na barra.
 - Botão principal: cor cheia, sem degradê.
 - Lista: sem linha divisória. O espaço separa.
+
+## Rodada 18: fonte e fotos
+
+**O que ainda incomodava?**
+Provavelmente duas coisas juntas. A Montserrat é larga: em cartão estreito ela quebra e corta mais títulos que as outras. E os desenhos de exemplo, chapados e saturados, davam cara de amostra ao app.
+
+**Quais fontes entram na comparação?**
+Geist, Inter, Figtree, Plus Jakarta Sans, DM Sans, Instrument Sans e Bricolage Grotesque. Todas abertas, então podem ir dentro do app. A Montserrat continua no fluxo principal até a escolha.
+
+**O que muda junto com a fonte?**
+Só o peso do texto corrido, para cada uma ficar com a mesma força. Tamanhos e espaços são os mesmos, para a comparação ser justa.
+
+**E as imagens?**
+Catorze fotos de natureza do Unsplash. Cada uma conversa com a nota: cerejeira em Tóquio, outono em Quioto, Monte Fuji no trem, trigo no pão. Fotos muito agitadas ficaram fora de cartões com texto.
